@@ -1,0 +1,55 @@
+@import './tokens.css';
+@import 'maplibre-gl/dist/maplibre-gl.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-surface-strong text-content font-sans antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-focus;
+  }
+}
+
+@layer components {
+  /* Frosted glass with a crisp hairline edge, the one panel recipe used everywhere. */
+  .glass {
+    background-color: rgb(var(--c-surface) / var(--glass-alpha));
+    border: 1px solid rgb(var(--c-border) / var(--glass-border-alpha));
+    box-shadow: var(--shadow-glass);
+    -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(170%);
+    backdrop-filter: blur(var(--blur-glass)) saturate(170%);
+    @apply rounded;
+  }
+  /* Floating surfaces must stay readable when blur is unsupported. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      background-color: rgb(var(--c-surface) / 0.96);
+    }
+  }
+  .hairline {
+    border-color: rgb(var(--c-border) / var(--glass-border-alpha));
+  }
+}
+
+/* Map popup chrome matches the glass panels. */
+.maplibregl-popup-content {
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+.maplibregl-popup-tip {
+  display: none;
+}
+.maplibregl-ctrl-group {
+  border-radius: var(--radius) !important;
+}

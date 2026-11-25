@@ -1,0 +1,556 @@
+openapi: 3.0.3
+info:
+  title: RouteCast API
+  version: 1.0.0
+  description: Weather-aware truck routing (SPEC-001).
+paths:
+  /api/v1/geocode:
+    get:
+      operationId: geocode_retrieve
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+          maxLength: 100
+          minLength: 3
+        required: true
+      tags:
+      - geocode
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeocodeResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+        '502':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/v1/health:
+    get:
+      operationId: health_retrieve
+      tags:
+      - health
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+          description: ''
+  /api/v1/heatmap:
+    post:
+      operationId: heatmap_create
+      tags:
+      - heatmap
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HeatmapRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HeatmapResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+        '502':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+  /api/v1/plan:
+    post:
+      operationId: plan_create
+      tags:
+      - plan
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+        '502':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+components:
+  schemas:
+    Checkpoint:
+      type: object
+      properties:
+        index:
+          type: integer
+        lat:
+          type: number
+          format: double
+        lon:
+          type: number
+          format: double
+        offset_mi:
+          type: number
+          format: double
+        eta:
+          type: string
+          format: date-time
+        weather:
+          allOf:
+          - $ref: '#/components/schemas/WeatherSample'
+          nullable: true
+        level:
+          type: integer
+          nullable: true
+          description: 0 Low .. 4 No Travel; null = unknown
+        level_label:
+          type: string
+        drivers:
+          type: array
+          items:
+            type: string
+        range:
+          type: array
+          items:
+            type: integer
+          description: geometry vertex index range this checkpoint owns
+          maxItems: 2
+          minItems: 2
+      required:
+      - drivers
+      - eta
+      - index
+      - lat
+      - level
+      - level_label
+      - lon
+      - offset_mi
+      - range
+      - weather
+    CodeEnum:
+      enum:
+      - VALIDATION_ERROR
+      - NO_ROUTE
+      - ROUTING_UNAVAILABLE
+      - WEATHER_UNAVAILABLE
+      - RATE_LIMITED
+      - NOT_FOUND
+      - INTERNAL_ERROR
+      type: string
+      description: |-
+        * `VALIDATION_ERROR` - VALIDATION_ERROR
+        * `NO_ROUTE` - NO_ROUTE
+        * `ROUTING_UNAVAILABLE` - ROUTING_UNAVAILABLE
+        * `WEATHER_UNAVAILABLE` - WEATHER_UNAVAILABLE
+        * `RATE_LIMITED` - RATE_LIMITED
+        * `NOT_FOUND` - NOT_FOUND
+        * `INTERNAL_ERROR` - INTERNAL_ERROR
+    DecidedByEnum:
+      enum:
+      - no_travel
+      - no_travel_miles
+      - severe_miles
+      - high_miles
+      - avg_risk
+      - duration
+      - tie
+      - only_route
+      type: string
+      description: |-
+        * `no_travel` - no_travel
+        * `no_travel_miles` - no_travel_miles
+        * `severe_miles` - severe_miles
+        * `high_miles` - high_miles
+        * `avg_risk` - avg_risk
+        * `duration` - duration
+        * `tie` - tie
+        * `only_route` - only_route
+    GeocodeResponse:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Place'
+      required:
+      - results
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+        routing_configured:
+          type: boolean
+        cache_backend:
+          type: string
+      required:
+      - cache_backend
+      - routing_configured
+      - status
+    HeatmapRequest:
+      type: object
+      properties:
+        routes:
+          type: array
+          items:
+            type: array
+            items:
+              type: array
+              items:
+                type: number
+                format: double
+              maxItems: 2
+              minItems: 2
+            maxItems: 2000
+            minItems: 2
+          maxItems: 3
+          minItems: 1
+        load_weight_lb:
+          type: number
+          format: double
+          maximum: 80000
+          minimum: 1000
+      required:
+      - load_weight_lb
+      - routes
+    HeatmapResponse:
+      type: object
+      properties:
+        hours:
+          type: array
+          items:
+            type: string
+            format: date-time
+        spacing_km:
+          type: number
+          format: double
+        lat:
+          type: array
+          items:
+            type: number
+            format: double
+        lon:
+          type: array
+          items:
+            type: number
+            format: double
+        risk:
+          type: array
+          items:
+            type: array
+            items:
+              type: integer
+          description: per point, 49 levels; -1 = unknown
+        wind_mph:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+              format: double
+              nullable: true
+        rain_in_hr:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+              format: double
+              nullable: true
+        snow_in_hr:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+              format: double
+              nullable: true
+      required:
+      - hours
+      - lat
+      - lon
+      - rain_in_hr
+      - risk
+      - snow_in_hr
+      - spacing_km
+      - wind_mph
+    IntervalMilesEnum:
+      enum:
+      - 10
+      - 25
+      - 50
+      type: integer
+      description: |-
+        * `10` - 10
+        * `25` - 25
+        * `50` - 50
+    Place:
+      type: object
+      properties:
+        label:
+          type: string
+        lat:
+          type: number
+          format: double
+        lon:
+          type: number
+          format: double
+      required:
+      - label
+      - lat
+      - lon
+    PlanRequest:
+      type: object
+      properties:
+        origin:
+          $ref: '#/components/schemas/Point'
+        destination:
+          $ref: '#/components/schemas/Point'
+        departure_time:
+          type: string
+          format: date-time
+        load_weight_lb:
+          type: number
+          format: double
+          maximum: 80000
+          minimum: 1000
+        interval_miles:
+          $ref: '#/components/schemas/IntervalMilesEnum'
+      required:
+      - departure_time
+      - destination
+      - interval_miles
+      - load_weight_lb
+      - origin
+    PlanResponse:
+      type: object
+      properties:
+        routes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Route'
+        recommendation:
+          $ref: '#/components/schemas/Recommendation'
+        load_weight_lb:
+          type: number
+          format: double
+        interval_miles:
+          type: integer
+        notes:
+          type: array
+          items:
+            type: string
+      required:
+      - interval_miles
+      - load_weight_lb
+      - notes
+      - recommendation
+      - routes
+    Point:
+      type: object
+      properties:
+        lat:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        lon:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        label:
+          type: string
+          maxLength: 200
+      required:
+      - lat
+      - lon
+    Problem:
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          $ref: '#/components/schemas/CodeEnum'
+        errors:
+          type: object
+          additionalProperties: {}
+      required:
+      - code
+      - status
+      - title
+      - type
+    Recommendation:
+      type: object
+      properties:
+        route_id:
+          type: string
+        decided_by:
+          $ref: '#/components/schemas/DecidedByEnum'
+        reason:
+          type: string
+        warning:
+          type: string
+          nullable: true
+        order:
+          type: array
+          items:
+            type: string
+      required:
+      - decided_by
+      - order
+      - reason
+      - route_id
+      - warning
+    Route:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        geometry:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+              format: double
+          description: '[[lon, lat], ...]'
+        distance_mi:
+          type: number
+          format: double
+        duration_s:
+          type: integer
+        departure_time:
+          type: string
+          format: date-time
+        arrival_time:
+          type: string
+          format: date-time
+        summary:
+          $ref: '#/components/schemas/RouteSummary'
+        checkpoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/Checkpoint'
+      required:
+      - arrival_time
+      - checkpoints
+      - departure_time
+      - distance_mi
+      - duration_s
+      - geometry
+      - id
+      - name
+      - summary
+    RouteSummary:
+      type: object
+      properties:
+        miles_by_level:
+          type: object
+          additionalProperties:
+            type: number
+            format: double
+          description: 'keys: Low, Moderate, High, Severe, No Travel'
+        unknown_mi:
+          type: number
+          format: double
+        avg_risk:
+          type: number
+          format: double
+        peak_level:
+          type: integer
+        peak_label:
+          type: string
+        has_no_travel:
+          type: boolean
+      required:
+      - avg_risk
+      - has_no_travel
+      - miles_by_level
+      - peak_label
+      - peak_level
+      - unknown_mi
+    WeatherSample:
+      type: object
+      properties:
+        wind_mph:
+          type: number
+          format: double
+        gust_mph:
+          type: number
+          format: double
+        rain_in_hr:
+          type: number
+          format: double
+        snow_in_hr:
+          type: number
+          format: double
+      required:
+      - gust_mph
+      - rain_in_hr
+      - snow_in_hr
+      - wind_mph

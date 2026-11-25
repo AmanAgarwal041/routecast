@@ -7,7 +7,7 @@ Payload is columnar: one row per grid point, 49 values per row.
 
 from datetime import UTC, datetime, timedelta
 
-from ..domain.corridor import corridor_grid
+from ..domain.corridor import corridor_grid_with_spacing
 from ..domain.geo import LatLon
 from ..domain.risk import classify
 from ..domain.weather import sample_at
@@ -20,11 +20,11 @@ UNKNOWN = -1
 
 def build_heatmap(routes: list[list[LatLon]], load_lb: float, weather: WeatherProvider,
                   now: datetime | None = None) -> tuple[dict, str]:
-    grid = corridor_grid(routes)
+    grid, spacing_km = corridor_grid_with_spacing(routes)
     start = floor_hour(now or datetime.now(UTC))
     hours = [start + timedelta(hours=h) for h in range(HOURS)]
     if not grid:
-        return {"hours": [], "lat": [], "lon": [], "risk": [], "wind_mph": [],
+        return {"hours": [], "spacing_km": 0.0, "lat": [], "lon": [], "risk": [], "wind_mph": [],
                 "rain_in_hr": [], "snow_in_hr": []}, "live"
 
     series, source = weather.hourly(grid, hours[0], hours[-1])
@@ -51,6 +51,7 @@ def build_heatmap(routes: list[list[LatLon]], load_lb: float, weather: WeatherPr
 
     return {
         "hours": [t.isoformat().replace("+00:00", "Z") for t in hours],
+        "spacing_km": spacing_km,
         "lat": [p[0] for p in grid],
         "lon": [p[1] for p in grid],
         "risk": risk,

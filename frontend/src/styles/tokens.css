@@ -1,0 +1,74 @@
+/*
+ * RouteCast design tokens: the single source of truth for colour, radius, type and glass (S1, S6).
+ * Colours are RGB triplets so Tailwind can apply alpha: rgb(var(--c-x) / 0.5).
+ * Map layers read the same variables at runtime (shared/tokens.ts), so the map follows the theme.
+ *
+ * Direction: glass panels floating over the map, crisp 1px hairlines and small radii,
+ * large type and high contrast for drivers glancing at a screen.
+ */
+:root {
+  --c-surface: 255 255 255;
+  --c-surface-strong: 248 250 252;
+  --c-content: 15 23 42;
+  --c-content-muted: 71 85 105;
+  --c-content-inverse: 255 255 255;
+  --c-border: 15 23 42;
+  --c-accent: 37 99 235;
+  --c-accent-strong: 29 78 216;
+  --c-danger: 185 28 28;
+  --c-focus: 37 99 235;
+
+  /* Risk scale: traffic-light order drivers already know, purple for "do not travel". */
+  --c-risk-low: 22 163 74;
+  --c-risk-moderate: 202 138 4;
+  --c-risk-high: 234 88 12;
+  --c-risk-severe: 220 38 38;
+  --c-risk-no-travel: 126 34 206;
+  --c-risk-unknown: 100 116 139;
+
+  /* Route line casing (the white outline navigation apps use). */
+  --c-route-casing: 255 255 255;
+
+  --glass-alpha: 0.72;
+  --glass-border-alpha: 0.14;
+  --blur-glass: 18px;
+  --shadow-glass: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 10px 30px -8px rgb(15 23 42 / 0.28);
+
+  --radius-sm: 4px;
+  --radius: 6px;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --c-surface: 15 23 42;
+    --c-surface-strong: 30 41 59;
+    --c-content: 241 245 249;
+    --c-content-muted: 148 163 184;
+    --c-content-inverse: 15 23 42;
+    --c-border: 226 232 240;
+    --c-accent: 59 130 246;
+    --c-accent-strong: 96 165 250;
+    --c-danger: 248 113 113;
+    --c-focus: 96 165 250;
+
+    --c-risk-low: 34 197 94;
+    --c-risk-moderate: 234 179 8;
+    --c-risk-high: 249 115 22;
+    --c-risk-severe: 239 68 68;
+    --c-risk-no-travel: 168 85 247;
+    --c-risk-unknown: 148 163 184;
+
+    --c-route-casing: 15 23 42;
+
+    --glass-alpha: 0.66;
+    --glass-border-alpha: 0.16;
+    --shadow-glass: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 10px 30px -8px rgb(0 0 0 / 0.6);
+
+    color-scheme: dark;
+  }
+}

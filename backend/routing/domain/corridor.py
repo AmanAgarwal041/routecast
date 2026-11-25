@@ -35,9 +35,15 @@ def _vertex_hash(routes: list[list[LatLon]], cell_deg: float) -> dict[tuple[int,
 
 def corridor_grid(routes: list[list[LatLon]], buffer_km: float = 40.0,
                   max_points: int = 400) -> list[LatLon]:
+    return corridor_grid_with_spacing(routes, buffer_km, max_points)[0]
+
+
+def corridor_grid_with_spacing(routes: list[list[LatLon]], buffer_km: float = 40.0,
+                               max_points: int = 400) -> tuple[list[LatLon], float]:
+    """Grid points and the grid spacing in km (the client sizes its circles from it)."""
     routes = [r for r in routes if len(r) >= 2]
     if not routes:
-        return []
+        return [], 0.0
     s_lat, w_lon, n_lat, e_lon = _bbox(routes, buffer_km)
     mid_cos = max(cos(radians((s_lat + n_lat) / 2)), 0.2)
 
@@ -70,5 +76,5 @@ def corridor_grid(routes: list[list[LatLon]], buffer_km: float = 40.0,
                 lon += dlon
             lat += dlat
         if len(kept) <= max_points:
-            return kept
+            return kept, round(spacing_km, 2)
         spacing_km *= 1.12

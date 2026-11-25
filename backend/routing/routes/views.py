@@ -12,6 +12,13 @@ from rest_framework.views import APIView
 
 from ..providers.openmeteo import OpenMeteoClient
 from ..providers.tomtom import TomTomClient
+from ..schemas.responses import (
+    GeocodeResponseSerializer,
+    HealthResponseSerializer,
+    HeatmapResponseSerializer,
+    PlanResponseSerializer,
+    ProblemSerializer,
+)
 from ..schemas.serializers import (
     GeocodeQuerySerializer,
     HeatmapRequestSerializer,
@@ -44,7 +51,8 @@ class ThrottledView(APIView):
 class GeocodeView(ThrottledView):
     throttle_scope = "geocode"
 
-    @extend_schema(parameters=[GeocodeQuerySerializer], responses=dict)
+    @extend_schema(parameters=[GeocodeQuerySerializer],
+                   responses={200: GeocodeResponseSerializer, 400: ProblemSerializer, 502: ProblemSerializer})
     def get(self, request):
         q = GeocodeQuerySerializer(data=request.query_params)
         q.is_valid(raise_exception=True)
@@ -64,7 +72,9 @@ class GeocodeView(ThrottledView):
 class PlanView(ThrottledView):
     throttle_scope = "plan"
 
-    @extend_schema(request=PlanRequestSerializer, responses=dict)
+    @extend_schema(request=PlanRequestSerializer, responses={
+        200: PlanResponseSerializer, 400: ProblemSerializer, 422: ProblemSerializer,
+        429: ProblemSerializer, 502: ProblemSerializer})
     def post(self, request):
         s = PlanRequestSerializer(data=request.data)
         s.is_valid(raise_exception=True)
@@ -83,7 +93,9 @@ class PlanView(ThrottledView):
 class HeatmapView(ThrottledView):
     throttle_scope = "heatmap"
 
-    @extend_schema(request=HeatmapRequestSerializer, responses=dict)
+    @extend_schema(request=HeatmapRequestSerializer, responses={
+        200: HeatmapResponseSerializer, 400: ProblemSerializer, 429: ProblemSerializer,
+        502: ProblemSerializer})
     def post(self, request):
         s = HeatmapRequestSerializer(data=request.data)
         s.is_valid(raise_exception=True)
@@ -94,7 +106,7 @@ class HeatmapView(ThrottledView):
 
 
 class HealthView(APIView):
-    @extend_schema(responses=dict)
+    @extend_schema(responses=HealthResponseSerializer)
     def get(self, request):
         return Response({
             "status": "ok",
