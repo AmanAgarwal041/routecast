@@ -23,13 +23,14 @@ A **truck driver or dispatcher** planning one trip. They need to choose the safe
 - Recommendation order: fewest Severe miles, then fewest High miles, then lowest average risk, then shortest time.
 - A map showing all routes, checkpoints, risk levels, ETAs and route summaries.
 - A corridor weather heatmap with a 0–48h slider (hour 0 = now).
-- Hosted as a single service, plus the README and a walkthrough.
+- Coverage: US, Canada and Australia, with an Imperial/Metric toggle. Risk rules are evaluated in the assessment's imperial units; metric affects only input and display.
+- Hosted as a single service on Render, plus the README and a walkthrough.
 
 ## Non-goals
 - User accounts, saved trips, trip history.
 - Live re-routing during a trip and turn-by-turn navigation.
 - Hazmat, height and width truck restrictions beyond what the routing API applies from weight.
-- Regions outside the US and Canada (units are lb and mph).
+- Regions outside the US, Canada and Australia.
 - Building a routing engine or weather model.
 
 ## Predecessor evidence and what must be preserved
@@ -55,7 +56,7 @@ Upstream weather responses are cached with a 30-minute TTL. That is a cache, not
 
 ## Security and tenancy model
 - Public app with no login and no tenants.
-- The only secret is the TomTom key, held server-side in an env var or Cloudflare secret.
+- The only secret is the TomTom key, held server-side in an env var (locally `.env`, on Render an environment variable).
 - Per-IP throttling protects the API quota.
 - Inputs are validated on the server.
 

@@ -5,7 +5,7 @@ status: draft
 product: routecast
 owner: AmanAgarwal041
 date: 2026-11-25
-risk: high-impact        # deploy/infra config (Dockerfile, cloudflare/, CI) is a forced high-impact path
+risk: high-impact        # deploy/infra config (Dockerfile, render.yaml, CI) is a forced high-impact path
 type: product
 adds: {tables: 0, columns: 0, endpoints: 4, agents: 0, screens: 1, flags: 0, abstractions: 3}   # abstractions: RoutingProvider, WeatherProvider (B16 narrow interfaces), problem-details error handler
 reuses:
@@ -40,21 +40,22 @@ A truck driver or dispatcher needs to choose the **safest route** for a specific
 
 ## 4. Scope and non-goals
 **In scope:**
-- Trip form: origin and destination with autocomplete, departure date/time, load weight, and checkpoint interval (10, 25 or 50 mi).
+- Trip form: origin and destination with autocomplete, departure date/time, load weight, and checkpoint interval (10, 25 or 50 mi, or 15, 40 or 80 km in metric).
+- Coverage: US, Canada and Australia, with an Imperial/Metric unit toggle (FR-11).
 - Up to 3 truck routes.
 - ETA-based checkpoint weather.
 - Risk classification with load rules.
 - Recommendation with a stated reason.
 - Map with routes, checkpoints, popups and route cards.
 - Corridor heatmap with a 0–48h slider (hour 0 = now), Play animation, and a truck-position marker.
-- Docker and Cloudflare deploy config, CI, and the README.
+- Docker and Render deploy config, CI, and the README.
 
-**Non-goals:** accounts, saved trips, live re-routing, turn-by-turn navigation, hazmat or dimension restrictions, non-US/CA regions, building a routing engine or weather model.
+**Non-goals:** accounts, saved trips, live re-routing, turn-by-turn navigation, hazmat or dimension restrictions, regions outside the US, Canada and Australia, building a routing engine or weather model.
 
 ## 5. User journeys and UX behavior
 1. The user lands on a single screen: a side panel on the left and the map on the right. On small screens the panel becomes a bottom sheet (S7).
 2. The user types an origin. Suggestions appear after a 250 ms debounce, and keyboard selection works. The same goes for the destination.
-3. The user sets departure (defaulting to now, rounded up to the next 15 min, in local time), weight (default 35,000 lb) and interval (default 25 mi), then presses **Plan route**.
+3. The user sets departure (defaulting to now, rounded up to the next 15 min, in local time), weight (default 35,000 lb or 16,000 kg) and interval (default 25 mi or 40 km), then presses **Plan route**. A header toggle switches Imperial/Metric. It defaults to Metric when the browser locale is AU, or once an Australian origin is picked and the user hasn't chosen a unit yet. The choice is remembered per browser.
 4. While loading, the cards show skeletons. Routes appear first, and the map fits them to the view. The heatmap loads afterwards with its own spinner.
 5. **Route cards:** each card shows its name, distance, duration, arrival time, a stacked bar of miles per risk level, and average risk. The recommended card carries a badge and the reason, for example "Fewest severe miles: 0 vs 12.4". A card with No Travel segments shows a warning.
 6. **Map:**
@@ -108,13 +109,18 @@ A truck driver or dispatcher needs to choose the **safest route** for a specific
   - Keep only points within 40 km of some route; point-to-segment distance is checked against routes downsampled to 2 km.
   - Fetch forecast hours for now (floored to the hour) through +48h, which is 49 hours.
   - Classify each point and hour with FR-5, using the request's load weight.
-- **FR-9 Geocoding:** TomTom fuzzy search limited to `countrySet=US,CA` and `limit=8`, returning `{label, lat, lon}`.
+- **FR-9 Geocoding:** TomTom fuzzy search limited to `countrySet=US,CA,AU` and `limit=8`, returning `{label, lat, lon}`.
 - **FR-10 Validation:**
   - Departure must be in `[now − 1h, now + 14 days]`.
   - `load_weight_lb` must be in `[1000, 80000]`.
   - `interval_miles` must be one of `{10, 25, 50}`.
   - Coordinates must be in range, and origin ≠ destination (more than 1 km apart).
   - The heatmap accepts at most 3 routes of at most 2,000 points each.
+  - Origin and destination must be in the same supported region: North America (US/CA) or Australia. A cross-ocean pair returns `NO_ROUTE`.
+- **FR-11 Units:**
+  - The **API contract stays imperial** (lb, mi, mph, in/hr), and the risk rules are evaluated only in the assessment's units. This keeps a single source of truth and keeps the boundary tests exact.
+  - Metric is a frontend presentation concern in `shared/units.ts`. Inputs are converted to lb and miles before sending: kg × 2.20462, and km intervals 15/40/80 map to 10/25/50 mi. Displays are converted back: km, km/h, mm/hr, kg.
+  - The threshold legend shows both units, for example "≥ 56 km/h (35 mph)".
 
 ## 7. Acceptance criteria
 - **AC-1:** Given a valid origin, destination, departure and weight, when the user plans, then 2–3 distinct routes are returned and drawn. If fewer than 3 exist, the UI states "Only N distinct truck routes found."
@@ -126,6 +132,7 @@ A truck driver or dispatcher needs to choose the **safest route** for a specific
 - **AC-7:** The heatmap shows only corridor points. Moving the slider from 0 to 48 makes no network request, does not re-upload source data, and produces no main-thread task over 50 ms (Chrome trace).
 - **AC-8:** When TomTom or Open-Meteo fails or times out, the API returns an RFC 9457 problem with a stable `code` and no upstream text, and the UI shows an error state with retry.
 - **AC-9:** The TomTom key never appears in a response, in browser network traffic, in logs or in the repo.
+- **AC-10:** Given Metric mode and a load of 18,200 kg, the request sends 40,124 lb (±1). Given wind 40 mph, the popup shows 64 km/h with the same level as in Imperial mode. Given Sydney → Melbourne, 2–3 routes are returned with checkpoints and weather.
 
 ## 8. Edge cases and failure behavior
 - **Short trip** (shorter than N miles): checkpoints at the origin and destination only.
@@ -134,10 +141,11 @@ A truck driver or dispatcher needs to choose the **safest route** for a specific
 - **No route** (for example across an ocean): return `NO_ROUTE` (422).
 - **Rate limits:** if TomTom returns 429, surface `RATE_LIMITED`. If our own throttle trips, return 429 `RATE_LIMITED` with a `Retry-After` header.
 - **Departure in the past** (up to 1h allowed): the heatmap still starts at now, and the truck marker is shown only within the trip.
-- **Antimeridian and polar routes:** out of scope (US/CA only).
+- **Antimeridian and polar routes:** out of scope. US, Canada and Australia routes never cross the antimeridian.
+- **Render free-tier cold start:** the service sleeps after 15 min idle, and the first request takes about 30–60 s. The frontend is served by the same sleeping service, so the first page load is slow too. The UI shows a "Waking the server…" state when `/api/v1/health` takes more than 3 s, and the README documents it. There is no keep-alive pinging.
 
 ## 9. Domain and data impact
-Not applicable. Nothing is persisted (schema-change.md default: no schema change). Django runs with no models. The default SQLite setting stays but is unused: there are no migrations and no admin. All entities in BRIEF-001 exist only per request. The weather cache is a Django cache backend (LocMem in tests and dev, file-based in the container) with a 30-minute TTL. It holds only public forecast data.
+Not applicable. Nothing is persisted (schema-change.md default: no schema change). Django runs with no models. The default SQLite setting stays but is unused: there are no migrations and no admin. All entities in BRIEF-001 exist only per request. The weather cache is a Django cache backend (LocMem everywhere; per-worker, which is acceptable for a 30-minute forecast cache) with a 30-minute TTL. It holds only public forecast data.
 
 ## 10. API and integration impact
 These are new, **read-only, public, internal-to-this-app** endpoints, versioned as `/api/v1` (B4). The OpenAPI schema is generated by `drf-spectacular` and served at `/api/v1/schema/`. Frontend TS types are generated from it with `openapi-typescript`, never hand-written (B3).
@@ -160,7 +168,7 @@ These are new, **read-only, public, internal-to-this-app** endpoints, versioned 
 ## 11. Security, privacy, authorization, retention, audit
 - **Auth:** none, by design. This is a public tool with no user data, so X1–X3 and X10 are N/A.
 - **Abuse:** DRF anon throttles per IP: plan 30/h, heatmap 30/h, geocode 120/h. These protect the TomTom quota (2,500 requests/day on the free tier).
-- **Secrets (X5):** `TOMTOM_API_KEY` and `DJANGO_SECRET_KEY` come only from the environment. Locally they live in `.env` (gitignored), with `.env.example` holding placeholders; in deployment they are Cloudflare secrets. They are never logged. The upstream URL that contains the key is never logged or returned.
+- **Secrets (X5):** `TOMTOM_API_KEY` and `DJANGO_SECRET_KEY` come only from the environment. Locally they live in `.env` (gitignored), with `.env.example` holding placeholders; in deployment they are Render environment variables (`sync: false` in `render.yaml`). They are never logged. The upstream URL that contains the key is never logged or returned.
 - **Data classes (X9):** there is no customer data. User-entered locations are processed in the request, sent to TomTom and Open-Meteo as needed for the feature, and never stored or logged.
 - **Hardening:**
   - Django `SECURE_*` settings when `DEBUG=False`: HSTS, secure cookies, `X-Content-Type-Options`.
@@ -201,7 +209,7 @@ This is greenfield. The structure follows the principles:
 - **Rules deliberately bent:** P2 on cold requests (see §15a).
 
 ## 15. Complexity check
-- **What it adds:** 4 endpoints, 1 screen, 3 abstractions (two provider protocols and one error handler), no tables, no flags, no background jobs.
+- **What it adds:** 4 endpoints, 1 screen, 3 abstractions (two provider protocols and one error handler), no tables, no flags, no background jobs. The unit toggle adds no endpoint and no server code: conversion lives in one frontend module, `shared/units.ts`, and the API stays imperial.
 - **What it avoids:**
   - A database and migrations (approach B rejected).
   - A job runner and broker.
@@ -236,16 +244,18 @@ This is greenfield. The structure follows the principles:
 - **Q1:** Which routing API provides the 3 route options?
   **A1:** TomTom: truck-aware routing that takes `vehicleWeight` and returns up to 5 alternatives, plus geocoding. (User, 2026-11-25.)
 - **Q2:** How should the app be hosted?
-  **A2:** A single service hosted on Cloudflare. This means one Docker image (Django + WhiteNoise serving the SPA) on Cloudflare Containers behind a Worker. (User, 2026-11-25.)
+  **A2:** At first, a single service on Cloudflare. Revised the same day: host on **Render** and don't use Cloudflare for now. Cloudflare Containers needs a paid plan, and free Workers cannot run Django. Result: one Docker image (Django + WhiteNoise serving the SPA) as a Render free web service. (User, 2026-11-25.)
+- **Q4:** Which regions are covered, and in which units?
+  **A4:** US, Canada and **Australia**, with an Imperial/Metric toggle. The risk rules stay in imperial on the server (FR-11). (User, 2026-11-25.)
 - **Q3:** What is the 0–48h heatmap slider measured from?
   **A3:** Hours from now (hour 0 = current time). (User, 2026-11-25.)
 
 **Unresolved: defaults are proposed and need confirmation.**
 - **OQ1:** Classify wind on the sustained 10 m speed. Gusts are displayed but not scored.
-- **OQ2:** Scope is US + Canada, matching the lb/mph units.
+- **OQ2:** Resolved by A4.
 - **OQ3:** The W2 approver is the repo owner, as the single human reviewer.
 - **OQ4:** CI on push runs the backend and frontend unit tests, the type check and lint. The Docker build runs on demand (T8).
-- **OQ5:** Cloudflare Containers needs the Workers Paid plan. Confirm it is available; the fallback is the same image on Render or Fly.
+- **OQ5:** Resolved by A2 (Render free tier).
 
 ## 16. Alternatives considered
 - **A. Stateless API, synchronous, cached (chosen).** It needs the fewest moving parts and has no DB, broker or worker. It fits the assessment, which has no history or sharing requirement.
@@ -255,11 +265,11 @@ This is greenfield. The structure follows the principles:
 ## 17. Risks, assumptions, open questions, dependencies
 - **Risk: TomTom may return fewer than 3 alternatives** on short or sparse corridors. Mitigation: the via-point retry (FR-1). If that still fails, the UI states the count honestly.
 - **Risk: free-tier quotas.** TomTom allows 2,500 requests/day; Open-Meteo is fair-use, around 10k requests/day. Mitigation: the throttles, the cache, and batching.
-- **Risk: Cloudflare Containers is a newer platform.** Mitigation: the image is portable (ADR-003).
+- **Risk: the Render free tier** sleeps when idle (30–60 s cold start) and is small (0.1 CPU, 512 MB). Mitigation: gunicorn with 2 workers, the in-memory LocMem cache, the waking-state UI, and an image that stays portable (ADR-003).
 - **Assumption: rain is liquid only** (`rain + showers`), and snow is scored separately, as the table implies. Mixed precipitation can therefore trigger both the rain and the snow rule; the higher level wins.
 - **Assumption: half-open bands** as in FR-5. The PDF's ranges touch at shared endpoints (for example 0.10–0.25 and 0.25–0.50), so each lower bound is treated as inclusive. "No Travel" for rain and snow is strictly greater-than, as written.
 - **Assumption: a checkpoint's level stands for its whole following segment** (FR-3). This is the stated basis for the "miles at level" figures.
-- **Dependencies:** a TomTom API key (a free developer account), and a Cloudflare account with Containers access.
+- **Dependencies:** a TomTom API key (a free developer account), and a Render account (free).
 
 ## 18. Verification plan
 | AC | Evidence |
@@ -272,6 +282,7 @@ This is greenfield. The structure follows the principles:
 | AC-6 | `vitest` component tests for RouteCard and CheckpointPopup, plus a manual walkthrough with screenshots in the PR. |
 | AC-7 | A Chrome Performance trace of a slider drag 0→48 and of Play, attached to the PR. No requests in the Network panel. A `vitest` check that an hour change calls only `setPaintProperty`. |
 | AC-8 | `routes/views_test.py`: a mocked provider raising timeout or HTTP 500 returns a problem+json with the code and no upstream text. A `vitest` test of the hook error state. |
+| AC-10 | `shared/units.test.ts` covering the conversions and the interval mapping. A live run of Sydney→Melbourne. |
 | AC-9 | A grep of the repo and of the test logs for the key. The browser Network panel shows no request to tomtom.com. |
 
 All results go in `templates/verification-report.md` form, marked passed, failed or not run with evidence (W10).
