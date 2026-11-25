@@ -24,15 +24,16 @@ frontend/src/            pages/ · components/<feature>/ · components/ui/ · ho
 docs/                    product-brief.md · specs/ · adr/
 ```
 
-## Commands (filled in as each slice lands)
-- Backend tests: `cd backend && pytest`
-- Frontend tests: `cd frontend && npm test`
-- Type check: `cd frontend && npx tsc --noEmit`
+## Commands
+- Backend: `cd backend && .venv/bin/pytest` · `.venv/bin/ruff check .` · run `DJANGO_DEBUG=true .venv/bin/python manage.py runserver 8000`
+- Frontend: `cd frontend && npm test` · `npm run typecheck` · `npm run lint` · `npm run dev` (proxies /api to :8000)
+- API contract: after changing `backend/routing/schemas/*`, run `cd frontend && npm run gen:api` and commit `openapi.yaml` + `src/shared/api/schema.d.ts` (CI diffs them, B3)
+- Image: `docker build -t routecast .`
 
 ## Conventions and off-limits
 - **Branches:** `docs/*`, `feat/spec-001-*`, `fix/*`. Never commit or push directly to `main`.
 - **Rules:**
-  - No code before SPEC-001 is approved by a human. Agents never edit `status` or `approvals` fields (W2).
+  - SPEC-001 was approved by the repo owner in chat on 2026-11-25. New features need their own spec (W1). Agents never edit `status` or `approvals` fields (W2).
   - Unit tests are co-located as `*_test.py` / `*.test.ts(x)` (T1).
   - Fixtures are recorded and sanitized (T4, T5).
   - No secrets in code, fixtures or logs (X5). Use `.env` locally (gitignored) and Render environment variables in deploy.

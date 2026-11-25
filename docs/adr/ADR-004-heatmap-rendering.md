@@ -22,10 +22,18 @@ sources: [SPEC-001]
 3. **Server-rendered raster tiles per hour.** Smooth on the client, but needs tile generation and storage, so it is heavy for an MVP.
 
 ## Decision and trade-offs
-**Option 1.**
+**Option 1, with one change made during implementation (2026-11-25):** the field is drawn with a
+MapLibre **circle layer with blur**, not the `heatmap` layer type.
+- A density heatmap colours by accumulated weight, so the colour shown cannot be guaranteed to equal a
+  risk level. With soft circles, each colour maps exactly to a level (Low and Unknown are transparent),
+  which keeps the map consistent with the route colours and the legend.
+- Circle radius is derived from the grid spacing (`spacing_km` in the response) with an exponential(2)
+  zoom interpolation, so neighbouring points merge into a continuous field at every zoom.
+- The hour switch is unchanged: `setPaintProperty` on `circle-color` / `circle-opacity` reading `r<h>`.
+
+Original reasoning for option 1:
 - Smallest bundle and best slider performance; it fits AC-7.
-- Trade-off: a heatmap blends density with weight. Because corridor points sit on a near-uniform grid, density is constant and the colour reflects risk.
-- At high zoom, a circle layer with the same per-hour expression shows exact point values.
+- Trade-off (resolved by the change above): a density heatmap blends density with weight.
 
 ## Consequences
 - The heatmap payload is columnar and converted to GeoJSON once on the client.

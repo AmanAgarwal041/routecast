@@ -71,7 +71,7 @@ A truck driver or dispatcher needs to choose the **safest route** for a specific
 ## 6. Functional requirements
 - **FR-1 Routing:**
   - Request TomTom `calculateRoute` with `travelMode=truck`, `vehicleWeight` (kg), `vehicleCommercial=true`, `maxAlternatives=2`, `departAt`, `traffic=true` and `instructionsType=coded`.
-  - If fewer than 3 distinct routes come back, make one more request with a via `supportingPoint` offset perpendicular from the midpoint of the primary route (±15% of the straight-line distance), then de-duplicate.
+  - If fewer than 3 distinct routes come back, request routes through a via-point offset perpendicular from the midpoint of the primary route (15% of the straight-line distance), first on one side, then the other, until 3 distinct routes exist (at most 2 extra requests). TomTom returns no alternatives when a waypoint is given, so each extra request yields one candidate. Candidates taking more than 1.5× the fastest time are rejected, then all candidates are de-duplicated.
   - Routes sharing more than 90% of their geometry, sampled every 1 km within 200 m, count as duplicates.
   - Routes are named A, B, C by duration.
 - **FR-2 Time model:** build a piecewise-linear function from distance to elapsed time, using the guidance instruction points `(routeOffsetInMeters, travelTimeInSeconds)` plus `(0,0)` and `(length, travelTime)`. Do not assume a uniform speed.
@@ -234,7 +234,7 @@ This is greenfield. The structure follows the principles:
   - The slider makes no fetches.
 - **Rendering (AC-7):**
   - Heatmap GeoJSON is uploaded once, with properties `r0…r48`.
-  - An hour change calls only `setPaintProperty('heatmap-weight', ['/', ['get', 'r<h>'], 4])` (plus the fallback circle colour at high zoom), throttled with requestAnimationFrame. React does not re-render the map sources.
+  - An hour change calls only `setPaintProperty` for `circle-color` and `circle-opacity` (reading `r<h>`) on the blurred circle field (ADR-004), throttled with requestAnimationFrame. React does not re-render or re-upload the heat source.
   - The truck marker position is precomputed per route as an interpolation over the checkpoint ETAs.
 - **Caching (P7):** weather is cached per point, keyed by the coordinate rounded to 0.05° plus the forecast hour, with a 30-minute TTL. Nothing else is cached server-side.
 - **Database:** none, so P3, P5 and P6 are N/A.
@@ -250,7 +250,10 @@ This is greenfield. The structure follows the principles:
 - **Q3:** What is the 0–48h heatmap slider measured from?
   **A3:** Hours from now (hour 0 = current time). (User, 2026-11-25.)
 
-**Unresolved: defaults are proposed and need confirmation.**
+- **Q5:** Approve the spec and the proposed defaults (OQ1, OQ3, OQ4)?
+  **A5:** "Approve. Start the implementation". UI direction given at the same time: simple glassmorphism, crisp edges, clean, built for drivers who are not tech-savvy. (User, 2026-11-25.) The front-matter `status`/`approvals` fields are left for the human reviewer to set (W2).
+
+**Defaults (accepted with A5 unless the reviewer says otherwise):**
 - **OQ1:** Classify wind on the sustained 10 m speed. Gusts are displayed but not scored.
 - **OQ2:** Resolved by A4.
 - **OQ3:** The W2 approver is the repo owner, as the single human reviewer.

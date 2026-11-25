@@ -1,0 +1,16 @@
+# Render blueprint (ADR-003). Deploy only when explicitly asked (W4).
+services:
+  - type: web
+    name: routecast
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    autoDeploy: false
+    envVars:
+      - key: TOMTOM_API_KEY
+        sync: false          # set in the Render dashboard; never committed (X5)
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "false"
