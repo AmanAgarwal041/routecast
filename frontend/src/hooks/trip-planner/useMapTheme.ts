@@ -6,6 +6,6 @@ const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 
 export function useMapTheme() {
   const palette = useMemo(() => riskPalette(), []);
-  const accent = useMemo(() => tokenColor('accent'), []);
+  const accent = useMemo(() => tokenColor('accent-strong'), []);
   return { styleUrl: STYLE_URL, palette, accent };
 }

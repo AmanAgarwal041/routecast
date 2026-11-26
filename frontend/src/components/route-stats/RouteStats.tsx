@@ -50,7 +50,7 @@ export function RouteStats({ plan, route, previewing, units, activeCheckpoint, o
           <RouteLetter name={route.name} active />
           <h2 className="text-base font-bold">{route.name}</h2>
           {isBest ? (
-            <span className="inline-flex items-center gap-1 bg-accent-soft px-1.5 py-0.5 text-xs font-semibold text-accent-strong">
+            <span className="inline-flex items-center gap-1 bg-duck px-1.5 py-0.5 text-xs font-semibold text-content">
               <ShieldCheck className="h-3 w-3" aria-hidden="true" />Safest route
             </span>
           ) : previewing ? (
@@ -88,7 +88,7 @@ export function RouteStats({ plan, route, previewing, units, activeCheckpoint, o
 
       <Section title={isBest ? 'Why this route' : 'Against the safest'}>
         {isBest ? (
-          <div className="rounded-sm border-l-2 border-accent bg-accent-soft/50 px-3 py-2">
+          <div className="rounded-sm border-l-2 border-accent-strong bg-duck-light/60 px-3 py-2">
             <p className="text-xs font-bold text-accent-strong">{DECIDED_BY[rec.decided_by] ?? 'Recommended'}</p>
             <p className="mt-0.5 text-xs text-content">{rec.reason}</p>
           </div>
@@ -103,7 +103,7 @@ export function RouteStats({ plan, route, previewing, units, activeCheckpoint, o
 
       <div>
         <button type="button" aria-expanded={showStops} onClick={() => setShowStops((v) => !v)}
-          className="flex w-full items-center justify-between rounded-sm px-1 py-1 text-xs font-semibold text-accent hover:bg-accent-soft/50">
+          className="flex w-full items-center justify-between rounded-sm px-1 py-1 text-xs font-semibold text-accent-strong hover:bg-surface-strong">
           {showStops ? 'Hide' : 'Show'} all weather checks ({route.checkpoints.length})
           <ChevronDown className={`h-4 w-4 transition-transform ${showStops ? 'rotate-180' : ''}`} aria-hidden="true" />
         </button>

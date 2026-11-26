@@ -31,8 +31,8 @@ export function SegmentedControl<T extends string | number>({
           return (
             <label
               key={String(o.value)}
-              className={`flex flex-1 cursor-pointer items-center justify-center px-2 font-semibold
-                transition-colors ${height} ${checked ? 'border border-accent/40 bg-surface text-accent-strong shadow-raised-soft' : 'text-content-muted hover:text-content'}
+              className={`flex flex-1 cursor-pointer markable items-center justify-center whitespace-nowrap px-1.5 font-semibold
+                transition-colors ${height} ${checked ? 'bg-surface text-content shadow-raised-soft' : 'text-content-muted hover:text-content'}
                 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus`}
             >
               <input

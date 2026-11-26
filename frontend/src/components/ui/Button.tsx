@@ -5,8 +5,8 @@ type Variant = 'primary' | 'secondary' | 'ghost';
 type Size = 'md' | 'lg' | 'icon';
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'border border-accent-strong bg-accent text-content-inverse shadow-raised hover:bg-accent-strong active:translate-y-0.5 active:shadow-none disabled:opacity-60',
-  secondary: 'border border-border/30 bg-surface text-content shadow-raised-soft hover:bg-accent-soft/50 active:translate-y-0.5 active:shadow-none disabled:opacity-50',
+  primary: 'border border-accent-strong/50 bg-accent text-content shadow-raised hover:bg-peach active:translate-y-0.5 active:shadow-none disabled:opacity-60',
+  secondary: 'markable border border-border/30 bg-surface text-content shadow-raised-soft hover:bg-surface-strong active:translate-y-0.5 active:shadow-none disabled:opacity-50',
   ghost: 'text-content-muted hover:text-accent-strong hover:bg-accent-soft/60 disabled:opacity-40',
 };
 

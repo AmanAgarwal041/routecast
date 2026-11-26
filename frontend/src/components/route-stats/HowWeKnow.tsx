@@ -17,7 +17,7 @@ interface Props {
 function Item({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
   return (
     <li className="flex gap-2 py-1.5">
-      <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+      <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-strong" aria-hidden="true" />
       <span className="min-w-0 text-xs leading-snug text-content-muted">{children}</span>
     </li>
   );

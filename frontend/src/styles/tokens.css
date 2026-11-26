@@ -3,24 +3,24 @@
  * Colours are RGB triplets so Tailwind can apply alpha: rgb(var(--c-x) / 0.5).
  * Map layers read the same variables at runtime (shared/tokens.ts).
  *
- * Direction (user, 2026-11-26): light only, pastel. Frosted white glass over a light map, crisp
- * 1px hairlines and small radii, large type. Pastels are for surfaces and fills; every text colour
- * is a deep "ink" shade so contrast stays readable at a glance (S8).
+ * Direction (user, 2026-11-26): light only, "Rubber Duck" pastel palette (#FCFDAF #FDF8E1 #F8DFC1
+ * #EEC18E #F9ED85 #FCEFB4) on warm paper, square corners, compact. Pastels are fills only; every
+ * text colour is a deep ink shade so contrast stays readable at a glance (S8).
  */
 :root {
-  --c-canvas: 246 245 255;          /* lavender mist behind everything */
-  --c-surface: 255 255 255;
-  --c-surface-strong: 250 249 255;
-  --c-content: 30 27 75;            /* deep indigo ink */
-  --c-content-muted: 92 94 128;
-  --c-content-inverse: 255 255 255;
-  --c-border: 99 102 241;           /* used at low alpha for hairlines */
-  --c-accent: 79 70 229;            /* primary action, 6.3:1 on white */
-  --c-accent-strong: 67 56 202;
-  --c-accent-soft: 224 231 255;     /* periwinkle pastel */
+  --c-canvas: 243 242 236;
+  --c-surface: 255 254 250;
+  --c-surface-strong: 253 248 225;
+  --c-content: 46 42 34;
+  --c-content-muted: 111 103 90;
+  --c-content-inverse: 46 42 34;
+  --c-border: 120 100 70;
+  --c-accent: 238 193 142;
+  --c-accent-strong: 138 90 31;
+  --c-accent-soft: 252 239 180;
   --c-danger: 190 18 60;
   --c-danger-soft: 255 228 230;
-  --c-focus: 129 140 248;
+  --c-focus: 214 160 92;
 
   /* Risk scale (traffic-light order drivers know, lavender for "do not travel").
      soft = pastel fill, line = map lines / bars / dots, ink = text. */
@@ -49,7 +49,7 @@
   --glass-alpha: 0.8;
   --glass-border-alpha: 0.16;
   --blur-glass: 16px;
-  --shadow-glass: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 12px 32px -12px rgb(79 70 229 / 0.28);
+  --shadow-glass: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 12px 32px -12px rgb(120 90 40 / 0.25);
 
   /* Square corners everywhere (owner, 2026-11-26). Dots and the truck marker stay round. */
   --radius-sm: 0px;
@@ -58,7 +58,14 @@
   /* PostHog-style raised controls: a solid lip under buttons that presses down on click. */
   --shadow-raised: 0 2px 0 rgb(var(--c-accent-strong));
   --shadow-raised-soft: 0 2px 0 rgb(var(--c-border) / 0.28);
-  --shadow-panel: 0 1px 2px rgb(30 27 75 / 0.06), 0 8px 24px -12px rgb(30 27 75 / 0.18);
+  --shadow-panel: 0 1px 2px rgb(46 42 34 / 0.06), 0 8px 24px -12px rgb(46 42 34 / 0.2);
+
+  /* Selection mark (hover/selected): diagonal hatching plus corner brackets, no border change. */
+  --c-mark: 46 42 34;
+  --c-hatch: 120 100 70;
+  --c-duck: 249 237 133;            /* #F9ED85 */
+  --c-duck-light: 252 253 175;      /* #FCFDAF */
+  --c-peach: 248 223 193;           /* #F8DFC1 */
 
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;

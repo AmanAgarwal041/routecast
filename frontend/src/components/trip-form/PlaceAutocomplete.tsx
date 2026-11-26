@@ -81,7 +81,7 @@ export function PlaceAutocomplete({ id, label, placeholder, icon, value, onChang
   ) : allowMyLocation ? (
     <button type="button" onClick={useMyLocation} disabled={locating} aria-label="Use my location"
       title="Use my location"
-      className="flex h-6 w-6 items-center justify-center text-accent hover:bg-accent/10">
+      className="flex h-6 w-6 items-center justify-center text-accent-strong hover:bg-surface-strong">
       {locating ? <Spinner className="h-4 w-4" /> : <LocateFixed className="h-4 w-4" aria-hidden="true" />}
     </button>
   ) : null;
@@ -131,7 +131,7 @@ export function PlaceAutocomplete({ id, label, placeholder, icon, value, onChang
             )}
             {results.map((p, i) => (
               <li key={`${p.label}-${i}`} id={`${listId}-${i}`} role="option" aria-selected={i === active}
-                className={`cursor-pointer px-3 py-1.5 text-sm ${i === active ? 'bg-accent/15' : 'hover:bg-content/5'}`}
+                className={`markable cursor-pointer px-3 py-1.5 text-sm ${i === active ? 'bg-surface-strong' : ''}`}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => choose(p)}>
                 {p.label}

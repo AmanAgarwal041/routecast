@@ -32,8 +32,8 @@ export function DepartureField({ value, onChange, error }: Props) {
       <div className="mb-1.5 flex flex-wrap gap-1">
         {presets().map((p) => (
           <button key={p.label} type="button" aria-pressed={chosen === p.label}
-            className={`h-6 border px-2 text-xs font-semibold transition-colors ${
-              chosen === p.label ? 'border-accent/40 bg-accent-soft text-accent-strong' : 'border-border/30 bg-surface text-content-muted hover:text-content'}`}
+            className={`markable h-6 border border-border/25 px-2 text-xs font-semibold transition-colors ${
+              chosen === p.label ? 'bg-surface-strong text-content' : 'bg-surface text-content-muted hover:text-content'}`}
             onClick={() => { setChosen(p.label); onChange(p.date); }}>
             {p.label}
           </button>

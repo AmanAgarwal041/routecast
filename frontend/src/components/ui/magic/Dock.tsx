@@ -54,8 +54,8 @@ export function DockButton({ label, onClick, children, active, disabled, mouseX,
     <motion.button ref={ref} type="button" onClick={onClick} disabled={disabled}
       aria-label={label} aria-pressed={active}
       style={{ width: size, height: size }}
-      className={`group relative flex aspect-square items-center justify-center border transition-colors disabled:opacity-40 ${
-        active ? 'border-accent-strong bg-accent text-content-inverse shadow-raised' : 'border-border/30 bg-surface text-accent-strong shadow-raised-soft hover:bg-accent-soft'}`}>
+      className={`markable group relative flex aspect-square items-center justify-center border transition-colors disabled:opacity-40 ${
+        active ? 'border-border/40 bg-duck text-content shadow-raised-soft' : 'border-border/30 bg-surface text-content shadow-raised-soft hover:bg-surface-strong'}`}>
       {children}
       <span role="tooltip"
         className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap border border-border/30 bg-surface px-2 py-0.5 text-xs font-medium text-content opacity-0 shadow-glass transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">

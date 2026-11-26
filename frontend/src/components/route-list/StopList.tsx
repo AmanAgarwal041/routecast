@@ -21,7 +21,7 @@ export function StopList({ route, units, activeIndex, onSelect }: Props) {
           <li key={cp.index}>
             <button type="button" onClick={() => onSelect(cp.index)} aria-current={activeIndex === cp.index || undefined}
               className={`flex w-full items-center gap-2 px-2.5 py-1.5 text-left transition-colors
-                ${activeIndex === cp.index ? 'bg-accent-soft/70' : 'hover:bg-accent-soft/40'}`}>
+                markable ${activeIndex === cp.index ? 'bg-surface-strong' : ''}`}>
               <span className="w-14 shrink-0 text-xs font-semibold tabular-nums">{where}</span>
               <span className="min-w-0 flex-1">
                 <span className="block text-xs font-semibold tabular-nums">{formatClock(cp.eta)}</span>

@@ -24,6 +24,9 @@ export default {
       danger: token('danger'),
       'danger-soft': token('danger-soft'),
       focus: token('focus'),
+      duck: token('duck'),
+      'duck-light': token('duck-light'),
+      peach: token('peach'),
       risk: Object.fromEntries(
         ['low', 'moderate', 'high', 'severe', 'no-travel', 'unknown'].flatMap((k) => [
           [k, token(`risk-${k}`)],

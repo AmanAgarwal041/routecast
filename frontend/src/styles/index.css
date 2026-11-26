@@ -39,6 +39,45 @@
   .hairline {
     border-color: rgb(var(--c-border) / var(--glass-border-alpha));
   }
+
+  /*
+   * Hover / selected look: fine diagonal hatching with four corner brackets, instead of a
+   * highlighted border. `.mark` is always on (selected); `.markable` shows it on hover/focus,
+   * or when the element is pressed, current or holds a checked input.
+   */
+  .mark,
+  .markable {
+    position: relative;
+  }
+  .mark::after,
+  .markable::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+    --b: rgb(var(--c-mark));
+    background:
+      linear-gradient(var(--b), var(--b)) top left / 8px 1.5px no-repeat,
+      linear-gradient(var(--b), var(--b)) top left / 1.5px 8px no-repeat,
+      linear-gradient(var(--b), var(--b)) top right / 8px 1.5px no-repeat,
+      linear-gradient(var(--b), var(--b)) top right / 1.5px 8px no-repeat,
+      linear-gradient(var(--b), var(--b)) bottom left / 8px 1.5px no-repeat,
+      linear-gradient(var(--b), var(--b)) bottom left / 1.5px 8px no-repeat,
+      linear-gradient(var(--b), var(--b)) bottom right / 8px 1.5px no-repeat,
+      linear-gradient(var(--b), var(--b)) bottom right / 1.5px 8px no-repeat,
+      repeating-linear-gradient(135deg, rgb(var(--c-hatch) / 0.16) 0 1px, transparent 1px 6px);
+  }
+  .mark::after,
+  .markable:hover::after,
+  .markable:focus-visible::after,
+  .markable[aria-pressed='true']::after,
+  .markable[aria-current='true']::after,
+  .markable[aria-selected='true']::after,
+  .markable:has(input:checked)::after {
+    opacity: 1;
+  }
 }
 
 /* Map popup chrome matches the glass panels. */

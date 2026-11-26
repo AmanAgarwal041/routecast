@@ -16,7 +16,7 @@ export function MapLegend() {
         );
       })}
       <span className="inline-flex items-center gap-1 border-l border-border/20 pl-3 text-content-muted">
-        <span className="h-2.5 w-2.5 rounded-full border-2 border-surface bg-accent ring-1 ring-accent/30" aria-hidden="true" />
+        <span className="h-2.5 w-2.5 rounded-full border-2 border-surface bg-accent-strong ring-1 ring-accent-strong/30" aria-hidden="true" />
         Truck at slider time
       </span>
     </div>

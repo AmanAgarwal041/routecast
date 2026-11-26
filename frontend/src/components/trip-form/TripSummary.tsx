@@ -8,7 +8,7 @@ export function TripSummary({ draft, units, onEdit }: { draft: TripDraft; units:
   const interval = INTERVALS[units].find((i) => i.value === draft.interval)?.label;
   return (
     <button type="button" onClick={onEdit} aria-label="Change trip"
-      className="group flex w-full items-center gap-2 rounded-sm border hairline bg-surface/70 px-3 py-2 text-left hover:bg-accent-soft/40">
+      className="markable group flex w-full items-center gap-2 border border-border/25 bg-surface px-3 py-2 text-left hover:bg-accent-soft/40">
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1.5 text-sm font-bold">
           <span className="truncate">{draft.origin?.label.split(',')[0]}</span>
@@ -19,7 +19,7 @@ export function TripSummary({ draft, units, onEdit }: { draft: TripDraft; units:
           {formatClock(draft.departure)} · {Number(draft.weight).toLocaleString()} {fmt.weightUnit(units)} · every {interval}
         </p>
       </div>
-      <span className="inline-flex items-center gap-1 border border-accent/30 bg-accent-soft px-2 py-0.5 shadow-raised-soft text-xs font-semibold text-accent-strong">
+      <span className="inline-flex items-center gap-1 border border-accent-strong/40 bg-accent px-2 py-0.5 text-content shadow-raised text-xs font-semibold text-accent-strong">
         <Pencil className="h-3 w-3" aria-hidden="true" />Edit
       </span>
     </button>

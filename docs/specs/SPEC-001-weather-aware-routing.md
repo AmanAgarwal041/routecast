@@ -219,7 +219,7 @@ This is greenfield. The structure follows the principles:
 - **What it consolidates:** one risk classifier is shared by the checkpoints and the heatmap, so the rules are never duplicated in the frontend. The frontend only maps levels to tokens and labels.
 - **Dependencies (B11):**
   - Backend: `django`, `djangorestframework`, `drf-spectacular` (B3 contract), `httpx` (timeouts and a parallel-safe client), `gunicorn`, `whitenoise` (single-service static files). Dev: `pytest`, `pytest-django`, `ruff`.
-  - Frontend: `react`, `maplibre-gl` + `react-map-gl` (WebGL map with a native heatmap), `@tanstack/react-query` (F7), `tailwindcss`, `lucide-react` (S4), `motion` (needed by the Magic UI components copied into `components/ui/magic/`: NumberTicker, BlurFade, Dock, MagicCard; all respect reduced motion. Their motion-value `style` props are exempt from the S2 lint rule for that folder only). Dev: `openapi-typescript`, `vitest`, `@testing-library/react`, `eslint`, `typescript`.
+  - Frontend: `react`, `maplibre-gl` + `react-map-gl` (WebGL map with a native heatmap), `@tanstack/react-query` (F7), `tailwindcss`, `lucide-react` (S4), `motion` (needed by the Magic UI components copied into `components/ui/magic/`: NumberTicker, BlurFade, Dock; all respect reduced motion. Their motion-value `style` props are exempt from the S2 lint rule for that folder only). Dev: `openapi-typescript`, `vitest`, `@testing-library/react`, `eslint`, `typescript`.
 
 ## 15a. Performance and data budget
 - **Latency (P2):**

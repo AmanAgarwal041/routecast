@@ -3,7 +3,6 @@ import { memo } from 'react';
 import type { Route } from '../../shared/api/client';
 import { formatClock, formatDuration } from '../../shared/format';
 import { fmt, type UnitSystem } from '../../shared/units';
-import { MagicCard } from '../ui/magic/MagicCard';
 import { RiskPill } from '../ui/RiskPill';
 import { RouteLetter } from '../ui/RouteLetter';
 import { RiskBar } from './RiskBar';
@@ -22,18 +21,17 @@ interface Props {
 export const RouteRow = memo(function RouteRow({ route, units, best, selected, previewing, onSelect, onHover }: Props) {
   const s = route.summary;
   return (
-    <MagicCard className={selected ? 'ring-1 ring-accent/40' : ''}>
     <button type="button" aria-pressed={selected}
       onClick={() => onSelect(route.id)}
       onMouseEnter={() => onHover(route.id)} onMouseLeave={() => onHover(null)}
       onFocus={() => onHover(route.id)} onBlur={() => onHover(null)}
-      className={`w-full px-3 py-2.5 text-left transition-colors ${
-        selected ? 'bg-accent-soft/50' : previewing ? 'bg-accent-soft/25' : ''}`}>
+      className={`markable w-full border px-3 py-2.5 text-left transition-colors ${
+        selected ? 'border-border/40 bg-surface-strong' : previewing ? 'border-border/30 bg-surface-strong/60' : 'border-border/20 bg-surface'}`}>
       <div className="flex items-center gap-2">
         <RouteLetter name={route.name} active={selected} />
         <span className="flex-1 whitespace-nowrap text-sm font-bold">{route.name}</span>
         {best && (
-          <span title="Safest route" className="inline-flex h-5 w-5 items-center justify-center bg-accent-soft text-accent-strong">
+          <span title="Safest route" className="inline-flex h-5 w-5 items-center justify-center bg-duck text-content">
             <ShieldCheck className="h-3 w-3" aria-label="Safest" />
           </span>
         )}
@@ -45,6 +43,5 @@ export const RouteRow = memo(function RouteRow({ route, units, best, selected, p
       </p>
       <div className="mt-2"><RiskBar summary={s} units={units} compact /></div>
     </button>
-    </MagicCard>
   );
 });

@@ -80,3 +80,9 @@ Other findings:
 - From/To are one grouped box with the swap button inside; Load and the interval share a row; inputs 36 px, labels 12 px. Sidebar headers removed; the brand and units switch float top-right over the map; the weather-risk key is a strip under the dock at the bottom of the map.
 - Checks run: vitest 23/23 passed, `tsc` clean, `eslint` clean, build ok. Manual: Chrome 1048×819 with live Denver→Chicago data. Phone layout not checked in a browser.
 - Observation (live data, not changed): B was recommended over A although A is 2.4 h faster, because A's average risk (16.2 Moderate mi over 1,004 mi = 0.016, shown 0.02) is above B's (0.0075) — step 3 of the PDF order comes before time. Behaves as specified.
+
+## Palette and controls, 2026-11-26 (owner request)
+- Ranking kept exactly as in the brief (owner decision; no tie tolerance on average risk).
+- Colours: "Rubber Duck" pastel palette (#FCFDAF #FDF8E1 #F8DFC1 #EEC18E #F9ED85 #FCEFB4) on warm paper, dark ink text; the risk scale keeps its own colours. Hover/selected state is diagonal hatching with corner brackets (`.mark`/`.markable` in index.css) instead of a highlighted border. MagicCard removed.
+- Units moved into the trip panel as a shadcn-style switch (`ui/Switch.tsx`, role=switch); the floating badge is brand only. Fixed: metric interval labels ("15 km") wrapped onto two lines; the badge's "Metric" label overflowed.
+- Checks run: vitest 23/23 passed, `tsc` clean, `eslint` clean, build ok. Manual: Chrome 1048×819, live Sydney→Melbourne in metric (hover preview, selection marks, switch). Phone layout not checked in a browser.

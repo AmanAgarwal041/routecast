@@ -2,6 +2,7 @@ import { CloudRain, Info, Minus, PanelLeft, PanelRight, Plus, Scan, X } from 'lu
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { MapRef } from 'react-map-gl/maplibre';
 import { BrandBadge } from '../../components/app-shell/BrandBadge';
+import { UnitsSwitch } from '../../components/app-shell/UnitsSwitch';
 import { WeatherTimeline } from '../../components/heatmap/WeatherTimeline';
 import { RouteOptions } from '../../components/route-list/RouteOptions';
 import { MapLegend } from '../../components/route-map/MapLegend';
@@ -71,6 +72,7 @@ export function TripPlannerPage() {
 
   const tripPanel: ReactNode = (
     <div className="space-y-3 p-3">
+      <UnitsSwitch units={t.units} onChange={t.changeUnits} />
       {showResults ? (
         <TripSummary draft={t.draft} units={t.units} onEdit={() => t.setEditing(true)} />
       ) : (
@@ -142,7 +144,7 @@ export function TripPlannerPage() {
       onSelectRoute={t.setSelectedId} onHoverRoute={t.setHoverId} onSelectCheckpoint={t.setActiveCheckpoint}
     />
   );
-  const brand = <BrandBadge units={t.units} onUnitsChange={t.changeUnits} />;
+  const brand = <BrandBadge />;
   const banner = waking && (
     <GlassPanel className="pointer-events-auto px-3 py-2 text-sm" role="status">
       Starting the server… the first visit can take up to a minute.
