@@ -15,12 +15,15 @@ from ..providers.base import WeatherProvider
 from ..providers.openmeteo import floor_hour
 
 HOURS = 49  # 0..48 inclusive
+# Each grid point costs one Open-Meteo call (free tier: 600/min), so the corridor is sampled at
+# <= 150 points (~30-40 km apart on long trips); the client blurs them into a continuous field.
+MAX_POINTS = 150
 UNKNOWN = -1
 
 
 def build_heatmap(routes: list[list[LatLon]], load_lb: float, weather: WeatherProvider,
                   now: datetime | None = None) -> tuple[dict, str]:
-    grid, spacing_km = corridor_grid_with_spacing(routes)
+    grid, spacing_km = corridor_grid_with_spacing(routes, max_points=MAX_POINTS)
     start = floor_hour(now or datetime.now(UTC))
     hours = [start + timedelta(hours=h) for h in range(HOURS)]
     if not grid:

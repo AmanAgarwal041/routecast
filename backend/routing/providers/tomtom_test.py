@@ -3,12 +3,18 @@ from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
+from django.core.cache import cache
 
 from .base import NoRoute, RoutingUnavailable, UpstreamRateLimited
 from .fixtures.synthetic import CHICAGO, DENVER, line, tomtom_response, tomtom_route
 from .tomtom import TomTomClient
 
 KEY = "test-secret-key-123"
+
+
+@pytest.fixture(autouse=True)
+def clear_cache():
+    cache.clear()
 
 
 def client(handler, key=KEY):
@@ -91,3 +97,20 @@ def test_search_labels_and_dedupes():
 
     places = client(handler).search("denver")
     assert [p.label for p in places] == ["Denver, CO", "Pilot Travel Center, Denver, CO"]
+
+
+def test_identical_trip_is_served_from_cache():
+    calls = []
+
+    def handler(req):
+        calls.append(req)
+        return httpx.Response(200, json=tomtom_response(tomtom_route(line(DENVER, CHICAGO), 1, 1)))
+
+    c = client(handler)
+    now = datetime.now(UTC).replace(second=0, microsecond=0)
+    dep = now.replace(minute=now.minute // 15 * 15) + timedelta(hours=2)  # start of a 15-min bucket
+    c.calculate_routes(DENVER, CHICAGO, dep, 40_000)
+    c.calculate_routes(DENVER, CHICAGO, dep + timedelta(minutes=1), 40_000)  # same 15-min bucket
+    assert len(calls) == 1
+    c.calculate_routes(DENVER, CHICAGO, dep, 30_000)  # different weight -> new request
+    assert len(calls) == 2

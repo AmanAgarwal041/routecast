@@ -80,7 +80,7 @@ A truck driver or dispatcher needs to choose the **safest route** for a specific
   - `eta_i = departure + T(d_i)`.
   - Each checkpoint owns the segment `[d_i, d_{i+1})`, and the last checkpoint owns zero length. As a result, the segment lengths add up to exactly the route length.
 - **FR-4 Weather:**
-  - Request from Open-Meteo: `hourly=wind_speed_10m,wind_gusts_10m,rain,showers,snowfall`, `wind_speed_unit=mph`, `precipitation_unit=inch`, `timezone=GMT`, with a `start_hour`/`end_hour` window covering all ETAs.
+  - Request from Open-Meteo: `hourly=wind_speed_10m,wind_gusts_10m,rain,showers,snowfall`, `wind_speed_unit=mph`, `precipitation_unit=inch`, `timezone=GMT`, fetching whole UTC days (`start_date`/`end_date`) that cover all ETAs. Data is cached per location per day (ADR-002).
   - Batch at most 100 coordinates per request and run batches in parallel.
   - **Hour alignment:** Open-Meteo's precipitation values are totals for the *preceding* hour. A checkpoint at ETA `t` uses the precipitation stamped `ceil_hour(t)`, or `t` itself if it falls exactly on the hour. Wind is linearly interpolated between `floor_hour(t)` and `ceil_hour(t)`.
   - `rain_in_hr = rain + showers` and `snow_in_hr = snowfall`, in inches per hour. Open-Meteo's snowfall unit under `precipitation_unit=inch` must be checked against a live response in slice 3. If it is still cm, convert by dividing by 2.54 (ADR-002).
@@ -105,7 +105,7 @@ A truck driver or dispatcher needs to choose the **safest route** for a specific
   - The response includes a `reason` naming the first tuple element that differs between first and second place, with both values.
   - If every route has No Travel segments, recommend the first one anyway, set `warning: "ALL_ROUTES_NO_TRAVEL"`, and suggest delaying departure.
 - **FR-8 Heatmap:**
-  - Build a grid over the union bounding box of the routes, expanded by 40 km. Choose the spacing so there are at most 400 points.
+  - Build a grid over the union bounding box of the routes, expanded by 40 km. Choose the spacing so there are at most 150 points (Open-Meteo quota, ADR-002).
   - Keep only points within 40 km of some route; point-to-segment distance is checked against routes downsampled to 2 km.
   - Fetch forecast hours for now (floored to the hour) through +48h, which is 49 hours.
   - Classify each point and hour with FR-5, using the request's load weight.
@@ -223,9 +223,9 @@ This is greenfield. The structure follows the principles:
 ## 15a. Performance and data budget
 - **Latency (P2):**
   - `/plan` with a warm cache is under 1 s at p95.
-  - Cold, it makes 1–2 sequential TomTom calls (about 300–800 ms each) plus parallel Open-Meteo batches (about 200–500 ms). The target is 2.5 s or less.
+  - Cold, it makes 1–3 sequential TomTom calls plus parallel Open-Meteo batches. **Measured 2026-11-26:** TomTom alone takes 3.4–4.6 s for Denver→Chicago with alternatives, so a cold plan is about 3–5 s. That misses the 2.5 s target. The time is upstream (our compute is about 0.4 s), and turning off traffic or guidance did not help. Re-plans of the same trip are cached (0.16–1.2 s measured).
   - This is a **deliberate P2 deviation for cold requests**: upstream latency is outside our control, and it is mitigated by parallel batches, de-duplicating checkpoints across routes, and the cache.
-- **Heatmap endpoint:** at most 400 points becomes 4 or fewer parallel Open-Meteo batches. The payload is at most 400 × 49 × 3 small numbers, about 150 KB gzipped at most.
+- **Heatmap endpoint:** at most 150 points becomes 2 or fewer parallel Open-Meteo batches (each point still counts against the per-location quota, ADR-002). The payload is at most 150 × 49 × 4 small numbers, about 25 KB gzipped (measured: 138 points).
 - **First screen (P1):** 2 s or less. The map chunk is code-split; MapLibre loads in parallel with the form.
 - **Fetches (P4):**
   - Geocode is debounced at 250 ms and cached by query.

@@ -96,6 +96,6 @@ def test_heatmap_shape_and_classifier():
     route = provider_route(DENVER, CHICAGO, 54_000).points
     body, _ = build_heatmap([route], 45_000, FakeWeather(lambda lat, lon: (40.0, 0.0, 0.0)))
     assert len(body["hours"]) == HOURS
-    assert 0 < len(body["lat"]) <= 400
+    assert 0 < len(body["lat"]) <= 150
     assert len(body["risk"]) == len(body["lat"]) and len(body["risk"][0]) == HOURS
     assert set(v for row in body["risk"] for v in row) == {3}  # Severe via load rule

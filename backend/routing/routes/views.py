@@ -41,7 +41,7 @@ def routing_provider() -> TomTomClient:
 
 
 def weather_provider() -> OpenMeteoClient:
-    return OpenMeteoClient(_http())
+    return OpenMeteoClient(_http(), settings.OPEN_METEO_API_KEY)
 
 
 class ThrottledView(APIView):

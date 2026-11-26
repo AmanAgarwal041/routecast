@@ -10,6 +10,8 @@ services:
     envVars:
       - key: TOMTOM_API_KEY
         sync: false          # set in the Render dashboard; never committed (X5)
+      - key: OPEN_METEO_API_KEY
+        sync: false          # optional paid tier; free tier is shared per IP on Render
       - key: DJANGO_SECRET_KEY
         generateValue: true
       - key: DJANGO_DEBUG

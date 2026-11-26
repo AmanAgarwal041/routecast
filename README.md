@@ -50,10 +50,10 @@ Browser (React + MapLibre)                Django / DRF (stateless, no DB)
  TripForm ──POST /api/v1/plan──▶ PlanView ─▶ plan_service
                                          ├─ TomTom truck routing (weight-aware, alternatives, via-point retry)
                                          ├─ checkpoints every N mi + piecewise ETA (guidance time marks)
-                                         ├─ Open-Meteo hourly, batched ≤100 pts, cached 30 min
+                                         ├─ Open-Meteo hourly, batched ≤100 pts, cached per place per day (30 min)
                                          ├─ risk.classify (wind/rain/snow + load rules)
                                          └─ recommend (no-travel → severe → high → avg risk → time)
- WeatherTimeline ─POST /api/v1/heatmap─▶ heatmap_service: corridor grid ≤400 pts × 49 h, same classifier
+ WeatherTimeline ─POST /api/v1/heatmap─▶ heatmap_service: corridor grid ≤150 pts × 49 h, same classifier
  PlaceAutocomplete ─GET /api/v1/geocode─▶ TomTom search (US, CA, AU), cached
 ```
 
@@ -85,13 +85,17 @@ Browser (React + MapLibre)                Django / DRF (stateless, no DB)
 - **Units:** the API is always imperial. Metric affects only input and display.
 
 ### Heatmap performance
-The corridor grid (≤ 400 points × 49 hours) is uploaded to the map **once**, with one property per hour. Moving the slider only changes which property two paint expressions read; there is no data re-upload and no request (ADR-004).
+The corridor grid (≤ 150 points × 49 hours) is uploaded to the map **once**, with one property per hour. Moving the slider only changes which property two paint expressions read; there is no data re-upload and no request (ADR-004).
 
 **Measured in Chrome**, 147 slider steps across three full sweeps: **0 long tasks and 0 API requests**. One 56 ms task occurred once, on the first sweep after load.
 
 ## Limits and operations
-- **TomTom free tier:** 2,500 requests/day. The API throttles per IP: plan 30/h, heatmap 30/h, geocode 240/h.
-- **Open-Meteo:** free under a fair-use policy, with no key.
+- **TomTom free tier:** 2,500 requests/day. A long truck route takes TomTom about 3–5 s (measured); results are cached for 10 min. The API throttles per IP: plan 30/h, heatmap 30/h, geocode 240/h.
+- **Open-Meteo free tier:** 600 calls/min, 5,000/h, 10,000/day per IP, and each location counts as a call.
+  - A new long trip uses about 280. Re-planning the same trip (e.g. a different interval) is served from cache.
+  - Above about 2 new trips per minute, the API answers 429 "Too many requests".
+  - Set `OPEN_METEO_API_KEY` to use the paid tier.
+  - Data is CC BY 4.0, credited on the map.
 - **Render free tier:** the service sleeps after 15 min idle, so the first request takes about 30–60 s. The UI shows "Starting the server…" while it wakes.
 - **Logging:** each API call writes one line with method, path, data source (`X-Data-Source`), status and duration. Query strings, bodies, coordinates and keys are never logged.
 

@@ -28,6 +28,12 @@ interface Props {
   onSelectCheckpoint: (ref: CheckpointRef | null) => void;
 }
 
+// Open-Meteo data is CC BY 4.0 and must be credited; routes come from TomTom.
+const DATA_CREDITS = [
+  '<a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>',
+  'Routing &copy; <a href="https://www.tomtom.com/" target="_blank" rel="noopener">TomTom</a>',
+];
+
 const INITIAL = {
   imperial: { longitude: -98, latitude: 39, zoom: 3.4 },
   metric: { longitude: 134, latitude: -27, zoom: 3.6 },
@@ -113,7 +119,7 @@ function RouteMapInner({
     >
       <NavigationControl position="top-right" showCompass={false} />
       {/* Top-right keeps the credit clear of the docked timeline and panel. */}
-      <AttributionControl position="top-right" compact />
+      <AttributionControl position="top-right" compact customAttribution={DATA_CREDITS} />
       {heatData && heatPaint && (
         <Source id="heat" type="geojson" data={heatData}>
           <Layer id={LAYER_IDS.heat} type="circle" paint={heatPaint} />

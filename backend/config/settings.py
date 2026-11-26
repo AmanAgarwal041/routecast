@@ -39,6 +39,8 @@ if render_host := os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 
 TOMTOM_API_KEY = os.environ.get("TOMTOM_API_KEY", "")
+# Optional: Open-Meteo paid tier (higher limits). Free tier needs no key (ADR-002).
+OPEN_METEO_API_KEY = os.environ.get("OPEN_METEO_API_KEY", "")
 
 INSTALLED_APPS = [
     "django.contrib.contenttypes",
