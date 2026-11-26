@@ -82,7 +82,7 @@ export function RouteStats({ plan, route, previewing, units, activeCheckpoint, o
         </StatTile>
       </dl>
 
-      <Section title="Distance by weather risk">
+      <Section title="Weather along the way">
         <RiskMiles summary={s} units={units} />
       </Section>
 

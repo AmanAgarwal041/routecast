@@ -51,8 +51,8 @@ export function TripForm({ draft, units, errors, loading, onChange, onOriginPick
         </button>
       </div>
 
-      <DepartureField value={draft.departure} error={errors.departure}
-        onChange={(departure) => onChange({ departure })} />
+      <DepartureField mode={draft.departureMode} value={draft.departure} error={errors.departure}
+        onChange={(departureMode, custom) => onChange(custom ? { departureMode, departure: custom } : { departureMode })} />
 
       <div className="grid grid-cols-2 gap-2">
         <Field id="weight" label="Load (truck + cargo)" error={errors.weight}>

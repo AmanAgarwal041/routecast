@@ -18,7 +18,7 @@ const floorHour = (d: Date) => new Date(Math.floor(d.getTime() / HOUR) * HOUR);
 export function useTripPlanner() {
   const { units, setUnits, suggestForOrigin } = useUnits();
   const [draft, setDraft] = useState<TripDraft>(() => ({
-    origin: null, destination: null, departure: new Date(), weight: String(WEIGHT_DEFAULT[units]), interval: 25,
+    origin: null, destination: null, departureMode: 'now', departure: new Date(), weight: String(WEIGHT_DEFAULT[units]), interval: 25,
   }));
   const [errors, setErrors] = useState<DraftErrors>({});
   const [editing, setEditing] = useState(true);

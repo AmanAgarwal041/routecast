@@ -22,17 +22,18 @@
   --c-danger-soft: 255 228 230;
   --c-focus: 214 160 92;
 
-  /* Risk scale (traffic-light order drivers know, lavender for "do not travel").
+  /* Risk scale (traffic-light order drivers know; Moderate is amber so it never reads as the
+     yellow UI highlight; lavender for "do not travel").
      soft = pastel fill, line = map lines / bars / dots, ink = text. */
   --c-risk-low-soft: 220 252 231;
   --c-risk-low: 74 222 128;
   --c-risk-low-ink: 21 128 61;
-  --c-risk-moderate-soft: 254 243 199;
-  --c-risk-moderate: 250 204 21;
-  --c-risk-moderate-ink: 146 90 6;
-  --c-risk-high-soft: 255 237 213;
-  --c-risk-high: 251 146 60;
-  --c-risk-high-ink: 194 65 12;
+  --c-risk-moderate-soft: 254 235 200;
+  --c-risk-moderate: 245 158 11;
+  --c-risk-moderate-ink: 146 64 14;
+  --c-risk-high-soft: 255 221 204;
+  --c-risk-high: 234 88 12;
+  --c-risk-high-ink: 154 52 18;
   --c-risk-severe-soft: 255 228 230;
   --c-risk-severe: 244 63 94;
   --c-risk-severe-ink: 190 18 60;

@@ -60,3 +60,23 @@ export const DECIDED_BY: Record<string, string> = {
   only_route: 'Only truck route found',
   tie: 'Routes are equal',
 };
+
+const SHARE_LEVELS = ['Low', 'Moderate', 'High', 'Severe', 'No Travel'] as const;
+
+export interface ShareRow {
+  label: string;
+  miles: number;
+  share: number;
+}
+
+/** Distance per risk level that actually occurs (plus beyond-forecast), and the levels that don't. */
+export function riskShares(summary: Route['summary']): { rows: ShareRow[]; absent: string[]; total: number } {
+  const all = [
+    ...SHARE_LEVELS.map((label) => ({ label: label as string, miles: summary.miles_by_level[label] ?? 0 })),
+    { label: 'Unknown', miles: summary.unknown_mi },
+  ];
+  const total = all.reduce((s, r) => s + r.miles, 0);
+  const rows = all.filter((r) => r.miles >= 0.05).map((r) => ({ ...r, share: total ? r.miles / total : 0 }));
+  const absent = SHARE_LEVELS.filter((l) => (summary.miles_by_level[l] ?? 0) < 0.05);
+  return { rows, absent, total };
+}

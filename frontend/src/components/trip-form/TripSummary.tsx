@@ -4,7 +4,9 @@ import { fmt, INTERVALS, type UnitSystem } from '../../shared/units';
 import type { TripDraft } from './tripDraft';
 
 /** The trip form folded into one line once routes are found; tap to change it. */
-export function TripSummary({ draft, units, onEdit }: { draft: TripDraft; units: UnitSystem; onEdit: () => void }) {
+export function TripSummary({ draft, departure, units, onEdit }: {
+  draft: TripDraft; departure: string; units: UnitSystem; onEdit: () => void;
+}) {
   const interval = INTERVALS[units].find((i) => i.value === draft.interval)?.label;
   return (
     <button type="button" onClick={onEdit} aria-label="Change trip"
@@ -16,7 +18,7 @@ export function TripSummary({ draft, units, onEdit }: { draft: TripDraft; units:
           <span className="truncate">{draft.destination?.label.split(',')[0]}</span>
         </p>
         <p className="truncate text-xs text-content-muted">
-          {formatClock(draft.departure)} · {Number(draft.weight).toLocaleString()} {fmt.weightUnit(units)} · every {interval}
+          {formatClock(departure)} · {Number(draft.weight).toLocaleString()} {fmt.weightUnit(units)} · every {interval}
         </p>
       </div>
       <span className="inline-flex items-center gap-1 border border-accent-strong/40 bg-accent px-2 py-0.5 text-content shadow-raised text-xs font-semibold text-accent-strong">

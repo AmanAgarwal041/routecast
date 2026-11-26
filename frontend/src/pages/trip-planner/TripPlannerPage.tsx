@@ -74,7 +74,8 @@ export function TripPlannerPage() {
     <div className="space-y-3 p-3">
       <UnitsSwitch units={t.units} onChange={t.changeUnits} />
       {showResults ? (
-        <TripSummary draft={t.draft} units={t.units} onEdit={() => t.setEditing(true)} />
+        <TripSummary draft={t.draft} departure={plan?.routes[0]?.departure_time ?? new Date().toISOString()} units={t.units}
+          onEdit={() => t.setEditing(true)} />
       ) : (
         <>
           <div>

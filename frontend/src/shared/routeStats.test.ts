@@ -1,5 +1,5 @@
 import type { Route } from './api/client';
-import { routeStats } from './routeStats';
+import { riskShares, routeStats } from './routeStats';
 
 const cp = (i: number, level: number | null, w: { wind_mph: number; gust_mph: number; rain_in_hr: number; snow_in_hr: number } | null, drivers: string[] = []) => ({
   index: i, lat: 0, lon: 0, offset_mi: i * 25, eta: `2026-12-01T1${i}:00:00Z`, weather: w, level,
@@ -31,5 +31,17 @@ describe('routeStats', () => {
   it('reports no worst stop and no extremes on a calm, dry trip', () => {
     const calm = { checkpoints: [cp(0, 0, { wind_mph: 0, gust_mph: 0, rain_in_hr: 0, snow_in_hr: 0 })] } as unknown as Route;
     expect(routeStats(calm)).toMatchObject({ worst: null, wind: null, rain: null, snow: null, loadRaised: 0 });
+  });
+});
+
+describe('riskShares', () => {
+  it('lists only the levels that occur, with their share, and names the rest', () => {
+    const r = riskShares({
+      miles_by_level: { Low: 900, Moderate: 75, High: 25, Severe: 0, 'No Travel': 0 },
+      unknown_mi: 0, avg_risk: 0.1, peak_level: 2, peak_label: 'High', has_no_travel: false,
+    });
+    expect(r.total).toBe(1000);
+    expect(r.rows.map((x) => [x.label, x.share])).toEqual([['Low', 0.9], ['Moderate', 0.075], ['High', 0.025]]);
+    expect(r.absent).toEqual(['Severe', 'No Travel']);
   });
 });

@@ -44,10 +44,18 @@ function WeatherTimelineInner({ heat, loading, failed, onRetry, hourIndex, onCha
   current.current = local;
   useEffect(() => {
     if (!playing) return;
+    // Plays once through to +48 h and stops there; pressing Play at the end starts again from now.
+    if (current.current >= MAX) {
+      current.current = 0;
+      setLocal(0);
+      onChange(0);
+    }
     const t = setInterval(() => {
-      const next = current.current >= MAX ? 0 : current.current + 1;
+      const next = Math.min(MAX, current.current + 1);
+      current.current = next;
       setLocal(next);
       onChange(next);
+      if (next >= MAX) setPlaying(false);
     }, PLAY_MS);
     return () => clearInterval(t);
   }, [playing, onChange]);

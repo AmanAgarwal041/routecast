@@ -1,40 +1,42 @@
 import { Clock } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toLocalInputValue } from '../../shared/format';
 import { Field, TextInput } from '../ui/Field';
+import { type DepartureMode, resolveDeparture } from './tripDraft';
 
 interface Props {
+  mode: DepartureMode;
   value: Date;
-  onChange: (d: Date) => void;
+  onChange: (mode: DepartureMode, custom?: Date) => void;
   error?: string;
 }
 
-function presets(now = new Date()) {
-  const tomorrow6 = new Date(now);
-  tomorrow6.setDate(now.getDate() + 1);
-  tomorrow6.setHours(6, 0, 0, 0);
-  const inOneHour = new Date(now.getTime() + 3600_000);
-  inOneHour.setSeconds(0, 0);
-  const rightNow = new Date(now);
-  rightNow.setSeconds(0, 0);
-  return [
-    { label: 'Now', date: rightNow },
-    { label: 'In 1 hour', date: inOneHour },
-    { label: 'Tomorrow 6 AM', date: tomorrow6 },
-  ];
-}
+const PRESETS: { mode: Exclude<DepartureMode, 'custom'>; label: string }[] = [
+  { mode: 'now', label: 'Now' },
+  { mode: 'in1h', label: 'In 1 hour' },
+  { mode: 'tomorrow6', label: 'Tomorrow 6 AM' },
+];
 
-/** One-tap common departures, with an exact picker for anything else. */
-export function DepartureField({ value, onChange, error }: Props) {
-  const [chosen, setChosen] = useState<string | null>('Now');
+/**
+ * One-tap common departures, with an exact picker for anything else. A preset is kept as a
+ * choice (not a frozen time) and resolved on submit; the picker shows the live time it means.
+ */
+export function DepartureField({ mode, value, onChange, error }: Props) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    if (mode === 'custom') return;
+    const t = setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(t);
+  }, [mode]);
+  const shown = resolveDeparture({ departureMode: mode, departure: value }, now);
   return (
     <Field id="departure" label="Leaving" error={error}>
       <div className="mb-1.5 flex flex-wrap gap-1">
-        {presets().map((p) => (
-          <button key={p.label} type="button" aria-pressed={chosen === p.label}
+        {PRESETS.map((p) => (
+          <button key={p.mode} type="button" aria-pressed={mode === p.mode}
             className={`markable h-6 border border-border/25 px-2 text-xs font-semibold transition-colors ${
-              chosen === p.label ? 'bg-surface-strong text-content' : 'bg-surface text-content-muted hover:text-content'}`}
-            onClick={() => { setChosen(p.label); onChange(p.date); }}>
+              mode === p.mode ? 'bg-surface-strong text-content' : 'bg-surface text-content-muted hover:text-content'}`}
+            onClick={() => { setNow(new Date()); onChange(p.mode); }}>
             {p.label}
           </button>
         ))}
@@ -43,15 +45,12 @@ export function DepartureField({ value, onChange, error }: Props) {
         id="departure"
         type="datetime-local"
         leading={<Clock className="h-4 w-4" aria-hidden="true" />}
-        value={toLocalInputValue(value)}
+        value={toLocalInputValue(shown)}
         invalid={Boolean(error)}
         aria-describedby={error ? 'departure-error' : undefined}
         onChange={(e) => {
           const d = new Date(e.target.value);
-          if (!Number.isNaN(d.getTime())) {
-            setChosen(null);
-            onChange(d);
-          }
+          if (!Number.isNaN(d.getTime())) onChange('custom', d);
         }}
       />
     </Field>
