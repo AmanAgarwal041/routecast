@@ -57,7 +57,7 @@ A truck driver or dispatcher needs to choose the **safest route** for a specific
 2. The user types an origin. Suggestions appear after a 250 ms debounce, and keyboard selection works. The same goes for the destination.
 3. The user sets departure (defaulting to now, rounded up to the next 15 min, in local time), weight (default 35,000 lb or 16,000 kg) and interval (default 25 mi or 40 km), then presses **Plan route**. A header toggle switches Imperial/Metric. It defaults to Metric when the browser locale is AU, or once an Australian origin is picked and the user hasn't chosen a unit yet. The choice is remembered per browser.
 4. While loading, the cards show skeletons. Routes appear first, and the map fits them to the view. The heatmap loads afterwards with its own spinner.
-5. **Route cards:** each card shows its name, distance, duration, arrival time, a stacked bar of miles per risk level, and average risk. The recommended card carries a badge and the reason, for example "Fewest severe miles: 0 vs 12.4". A card with No Travel segments shows a warning.
+5. **Route options (revised 2026-11-26, owner request):** a collapsible right-hand drawer lists compact route rows (letter, peak-risk pill, drive time, distance, arrival, risk bar), safest first. Hovering or focusing a row previews that route in the left stats panel; clicking chooses it. Once routes are found the trip form folds to one line, and the left panel shows the focused route's stats: drive time, distance, arrival, number of weather checks, miles per risk level, why it was recommended (or how it compares with the safest), and how the numbers were worked out (strongest wind, heaviest rain and snow with where and when, how often the load raised the level). Original wording: each card shows its name, distance, duration, arrival time, a stacked bar of miles per risk level, and average risk. The recommended card carries a badge and the reason, for example "Fewest severe miles: 0 vs 12.4". A card with No Travel segments shows a warning.
 6. **Map:**
    - Each route is drawn as segments coloured by checkpoint risk. The recommended route is drawn on top.
    - Hovering a card highlights its route; hovering a route highlights its card. Selecting a card dims the other routes.
@@ -219,7 +219,7 @@ This is greenfield. The structure follows the principles:
 - **What it consolidates:** one risk classifier is shared by the checkpoints and the heatmap, so the rules are never duplicated in the frontend. The frontend only maps levels to tokens and labels.
 - **Dependencies (B11):**
   - Backend: `django`, `djangorestframework`, `drf-spectacular` (B3 contract), `httpx` (timeouts and a parallel-safe client), `gunicorn`, `whitenoise` (single-service static files). Dev: `pytest`, `pytest-django`, `ruff`.
-  - Frontend: `react`, `maplibre-gl` + `react-map-gl` (WebGL map with a native heatmap), `@tanstack/react-query` (F7), `tailwindcss`, `lucide-react` (S4). Dev: `openapi-typescript`, `vitest`, `@testing-library/react`, `eslint`, `typescript`.
+  - Frontend: `react`, `maplibre-gl` + `react-map-gl` (WebGL map with a native heatmap), `@tanstack/react-query` (F7), `tailwindcss`, `lucide-react` (S4), `motion` (needed by the two Magic UI components copied into `components/ui/magic/`: NumberTicker and BlurFade; both respect reduced motion). Dev: `openapi-typescript`, `vitest`, `@testing-library/react`, `eslint`, `typescript`.
 
 ## 15a. Performance and data budget
 - **Latency (P2):**
@@ -288,7 +288,7 @@ This is greenfield. The structure follows the principles:
 | AC-3 | `providers/openmeteo_test.py` / `domain/weather_align` tests: the 14:20Z and on-the-hour cases, and wind interpolation. |
 | AC-4 | `domain/risk_test.py`, a parametrized boundary table: wind 24.9/25/34.9/35/44.9/45/54.9/55; rain 0.099/0.10/0.249/0.25/0.499/0.50/1.00/1.01; snow 0.49/0.5/0.99/1.0/1.99/2.0/3.0/3.01; load 30,000/30,001/40,000/40,001 crossed with wind 40/50/55. |
 | AC-5 | `domain/recommend_test.py`: one case per ranking step, plus a case where every route has No Travel. |
-| AC-6 | `vitest` component tests for RouteCard and CheckpointPopup, plus a manual walkthrough with screenshots in the PR. |
+| AC-6 | `vitest` component tests for RouteStats and RouteDrawer (formerly RouteCard), `routeStats` unit tests, plus a manual walkthrough with screenshots in the PR. |
 | AC-7 | A Chrome Performance trace of a slider drag 0→48 and of Play, attached to the PR. No requests in the Network panel. A `vitest` check that an hour change calls only `setPaintProperty`. |
 | AC-8 | `routes/views_test.py`: a mocked provider raising timeout or HTTP 500 returns a problem+json with the code and no upstream text. A `vitest` test of the hook error state. |
 | AC-10 | `shared/units.test.ts` covering the conversions and the interval mapping. A live run of Sydney→Melbourne. |

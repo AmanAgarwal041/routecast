@@ -122,9 +122,9 @@ function RouteMapInner({
         e.target.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
       }}
     >
-      <NavigationControl position="top-right" showCompass={false} />
+      <NavigationControl position="bottom-right" showCompass={false} />
       {/* Top-right keeps the credit clear of the docked timeline and panel. */}
-      <AttributionControl position="top-right" compact customAttribution={DATA_CREDITS} />
+      <AttributionControl position="bottom-right" compact customAttribution={DATA_CREDITS} />
       {heatData && heatPaint && (
         <Source id="heat" type="geojson" data={heatData}>
           <Layer id={LAYER_IDS.heat} type="circle" paint={heatPaint} />

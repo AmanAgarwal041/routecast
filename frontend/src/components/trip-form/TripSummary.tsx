@@ -1,25 +1,27 @@
 import { ArrowRight, Pencil } from 'lucide-react';
 import { formatClock } from '../../shared/format';
 import { fmt, INTERVALS, type UnitSystem } from '../../shared/units';
-import { Button } from '../ui/Button';
 import type { TripDraft } from './tripDraft';
 
-/** Compact recap shown above the results; "Change" reopens the form. */
+/** The trip form folded into one line once routes are found; tap to change it. */
 export function TripSummary({ draft, units, onEdit }: { draft: TripDraft; units: UnitSystem; onEdit: () => void }) {
   const interval = INTERVALS[units].find((i) => i.value === draft.interval)?.label;
   return (
-    <div className="flex items-start gap-3">
+    <button type="button" onClick={onEdit} aria-label="Change trip"
+      className="group flex w-full items-center gap-2 rounded-sm border hairline bg-surface/70 px-3 py-2 text-left hover:bg-accent-soft/40">
       <div className="min-w-0 flex-1">
-        <p className="flex flex-wrap items-center gap-x-1.5 text-lg font-bold leading-tight">
+        <p className="flex items-center gap-1.5 text-sm font-bold">
           <span className="truncate">{draft.origin?.label.split(',')[0]}</span>
-          <ArrowRight className="h-4 w-4 shrink-0 text-content-muted" aria-label="to" />
+          <ArrowRight className="h-3.5 w-3.5 shrink-0 text-content-muted" aria-label="to" />
           <span className="truncate">{draft.destination?.label.split(',')[0]}</span>
         </p>
-        <p className="mt-0.5 text-sm text-content-muted">
-          Leaving {formatClock(draft.departure)} · {Number(draft.weight).toLocaleString()} {fmt.weightUnit(units)} · every {interval}
+        <p className="truncate text-xs text-content-muted">
+          {formatClock(draft.departure)} · {Number(draft.weight).toLocaleString()} {fmt.weightUnit(units)} · every {interval}
         </p>
       </div>
-      <Button size="md" icon={<Pencil className="h-4 w-4" aria-hidden="true" />} onClick={onEdit}>Change</Button>
-    </div>
+      <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-1 text-xs font-semibold text-accent-strong">
+        <Pencil className="h-3 w-3" aria-hidden="true" />Edit
+      </span>
+    </button>
   );
 }

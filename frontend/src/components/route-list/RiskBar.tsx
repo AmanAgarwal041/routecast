@@ -10,7 +10,7 @@ const FILL: Record<string, string> = {
 };
 
 /** Share of the trip at each risk level, as a bar plus words (never colour alone, S8). */
-export function RiskBar({ summary, units }: { summary: Route['summary']; units: UnitSystem }) {
+export function RiskBar({ summary, units, compact = false }: { summary: Route['summary']; units: UnitSystem; compact?: boolean }) {
   const parts: { label: string; miles: number }[] = ORDER
     .map((label) => ({ label: label as string, miles: summary.miles_by_level[label] ?? 0 }))
     .concat(summary.unknown_mi > 0 ? [{ label: 'Unknown', miles: summary.unknown_mi }] : [])
@@ -20,7 +20,7 @@ export function RiskBar({ summary, units }: { summary: Route['summary']; units: 
   const worstFirst = [...parts].reverse();
   return (
     <div>
-      <svg className="h-2.5 w-full overflow-hidden rounded-sm" role="img" preserveAspectRatio="none"
+      <svg className={`${compact ? 'h-1.5' : 'h-2'} w-full overflow-hidden rounded-full`} role="img" preserveAspectRatio="none"
         aria-label={worstFirst.map((p) => `${p.label} ${fmt.distance(p.miles, units)}`).join(', ')}>
         {parts.map((p) => {
           const w = (p.miles / total) * 100;
@@ -29,7 +29,8 @@ export function RiskBar({ summary, units }: { summary: Route['summary']; units: 
           return rect;
         })}
       </svg>
-      <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-sm text-content-muted">
+      {!compact && (
+      <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-content-muted">
         {worstFirst.map((p) => (
           <span key={p.label} className="inline-flex items-center gap-1">
             <span className={`h-2 w-2 rounded-full ${riskInfoByLabel(p.label).dot}`} aria-hidden="true" />
@@ -37,6 +38,7 @@ export function RiskBar({ summary, units }: { summary: Route['summary']; units: 
           </span>
         ))}
       </p>
+      )}
     </div>
   );
 }

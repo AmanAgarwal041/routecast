@@ -10,7 +10,7 @@ checks:
   - {name: AC-1 three routes live, status: passed, evidence: "LIVE 2026-11-26 with TomTom key: Denver->Chicago 3 routes (1005/1179/1331 mi), Sydney->Melbourne 3 routes (544/612/644 mi); recommendation decided_by=duration (all Low today)"}
   - {name: AC-2/AC-3/AC-4/AC-5 rules, status: passed, evidence: "domain/*_test.py boundary, load, spacing, ETA, hour-alignment and per-step ranking tests"}
   - {name: AC-3 live weather units, status: passed, evidence: "live Open-Meteo call 2026-11-25: precipitation_unit=inch returns snowfall in inch"}
-  - {name: AC-6 UI shows routes/checkpoints/summaries, status: passed, evidence: "Chrome walkthrough with plan built by real backend code + real Open-Meteo weather on SYNTHETIC route geometry (fetch mock for /plan and /geocode only); RouteCard tests"}
+  - {name: AC-6 UI shows routes/checkpoints/summaries, status: passed, evidence: "Chrome walkthrough with plan built by real backend code + real Open-Meteo weather on SYNTHETIC route geometry (fetch mock for /plan and /geocode only); RouteStats/RouteDrawer tests"}
   - {name: AC-7 slider performance, status: passed, evidence: "Chrome: 3 sweeps x 49 hours -> 0 long tasks, 0 API requests; first-ever sweep had one 56 ms task. Window ran at 30 fps baseline; each hour change completed within one frame"}
   - {name: AC-8 stable error codes, status: passed, evidence: "views_test upstream failure cases; manual: no key -> 502 ROUTING_UNAVAILABLE, log has cause, body has none"}
   - {name: AC-9 key never exposed, status: passed, evidence: "tomtom_test asserts key absent from logs/exceptions; httpx logger at WARNING; key only server-side"}
@@ -56,9 +56,15 @@ Other findings:
 | Weather every 10/25/50 mi at the truck's ETA at each checkpoint | Done | `domain/checkpoints.py` (piecewise ETA from guidance), `domain/weather.py` (hour alignment) |
 | Risk from the provided thresholds + load rules | Done | `domain/risk.py`, verified on 270 live checks |
 | Recommend best route: Severe miles → High miles → avg risk → time | Done (plus No-Travel guard first) | `domain/recommend.py`, reason names the deciding step |
-| Show all routes, checkpoints, risk levels, ETAs, route summaries **on a map** | Done | risk-coloured segments, checkpoint dots + popups (ETA, readings, level, why), route summary chips on the map, cards |
+| Show all routes, checkpoints, risk levels, ETAs, route summaries **on a map** | Done | risk-coloured segments, checkpoint dots + popups (ETA, readings, level, why), route summary chips on the map, route drawer + stats panel |
 | Weather heatmap along the corridor with 0–48 h slider | Done | `corridor.py` + `heatmap_service.py`; slider swaps paint expression only (0 long tasks, 0 requests per sweep) |
 | React + Django | Done | `frontend/`, `backend/` |
 | GitHub repo | Pending | no remote configured |
 | Hosted app | Pending (config ready) | `Dockerfile`, `render.yaml`; deploy not requested |
 | 5–10 min Loom walkthrough | Owner's task | n/a |
+
+## UI revision, 2026-11-26 (owner request: side drawer, smaller pills, stats panel)
+- Route cards replaced by a collapsible right drawer of compact rows; the trip form folds to one line after a plan; hover/focus on a row updates the left stats panel (animated with Magic UI NumberTicker; BlurFade on entry; both honour reduced motion).
+- New dependency `motion` (B11, recorded in SPEC-001 §15). Map controls moved to bottom-right so the folded drawer does not collide with them.
+- Checks run: vitest 21/21 passed (new: `routeStats.test.ts`, `RouteStats.test.tsx`), `tsc` clean, `eslint` clean, `vite build` ok.
+- Manual: Chrome at 1048×819 with live data, Denver→Chicago (hover B updates stats to 16 h 18 min / 1,168 mi / "Comparing"; drawer folds to letter strip) and Sydney→Melbourne. Phone layout (drawer rows inline in the bottom sheet) was not checked in a browser this round.

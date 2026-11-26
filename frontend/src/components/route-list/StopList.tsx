@@ -20,16 +20,16 @@ export function StopList({ route, units, activeIndex, onSelect }: Props) {
         return (
           <li key={cp.index}>
             <button type="button" onClick={() => onSelect(cp.index)} aria-current={activeIndex === cp.index || undefined}
-              className={`flex w-full items-center gap-2 px-3 py-2 text-left transition-colors
+              className={`flex w-full items-center gap-2 px-2.5 py-1.5 text-left transition-colors
                 ${activeIndex === cp.index ? 'bg-accent-soft/70' : 'hover:bg-accent-soft/40'}`}>
-              <span className="w-16 shrink-0 text-sm font-semibold tabular-nums">{where}</span>
+              <span className="w-14 shrink-0 text-xs font-semibold tabular-nums">{where}</span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold tabular-nums">{formatClock(cp.eta)}</span>
+                <span className="block text-xs font-semibold tabular-nums">{formatClock(cp.eta)}</span>
                 {cp.level != null && cp.level > 0 && (
                   <span className="block truncate text-xs text-content-muted">{cp.drivers[cp.drivers.length - 1]}</span>
                 )}
               </span>
-              <RiskPill level={cp.level} size="sm" />
+              <RiskPill level={cp.level} size="xs" />
             </button>
           </li>
         );
