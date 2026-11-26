@@ -2,6 +2,7 @@
  * Typed API client. Types come from the generated OpenAPI schema (B3): run `npm run gen:api`
  * after changing a backend serializer; never edit schema.d.ts by hand.
  */
+import { withBrowserWeather } from './browserWeather';
 import type { components } from './schema';
 
 type S = components['schemas'];
@@ -14,6 +15,8 @@ export type HeatmapRequest = S['HeatmapRequest'];
 export type HeatmapResponse = S['HeatmapResponse'];
 export type Place = S['Place'];
 export type Problem = S['Problem'];
+export type WeatherRequest = S['WeatherRequest'];
+export type SuppliedWeather = S['SuppliedWeather'];
 
 /** Error carrying the server's stable code (B5) and field errors for the form. */
 export class ApiError extends Error {
@@ -22,6 +25,8 @@ export class ApiError extends Error {
     message: string,
     public status: number,
     public fieldErrors: Record<string, string[]> = {},
+    /** Set on WEATHER_NEEDED: what the browser must fetch from Open-Meteo (ADR-002). */
+    public weatherRequest?: WeatherRequest,
   ) {
     super(message);
   }
@@ -64,14 +69,19 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     problem.title ?? 'Something went wrong. Please try again.',
     resp.status,
     flattenErrors(problem.errors),
+    problem.weather_request,
   );
 }
 
 export const api = {
+  // Plan and heatmap may first answer WEATHER_NEEDED; the browser then fetches the forecast
+  // itself and repeats the call with it (see browserWeather.ts, ADR-002).
   plan: (body: PlanRequest, signal?: AbortSignal) =>
-    request<PlanResponse>('/api/v1/plan', { method: 'POST', body: JSON.stringify(body), signal }),
+    withBrowserWeather((weather) =>
+      request<PlanResponse>('/api/v1/plan', { method: 'POST', body: JSON.stringify({ ...body, weather }), signal }), signal),
   heatmap: (body: HeatmapRequest, signal?: AbortSignal) =>
-    request<HeatmapResponse>('/api/v1/heatmap', { method: 'POST', body: JSON.stringify(body), signal }),
+    withBrowserWeather((weather) =>
+      request<HeatmapResponse>('/api/v1/heatmap', { method: 'POST', body: JSON.stringify({ ...body, weather }), signal }), signal),
   geocode: (q: string, signal?: AbortSignal) =>
     request<{ results: Place[] }>(`/api/v1/geocode?q=${encodeURIComponent(q)}`, { signal }),
   health: (signal?: AbortSignal) =>

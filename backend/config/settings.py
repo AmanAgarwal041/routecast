@@ -41,6 +41,10 @@ CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 TOMTOM_API_KEY = os.environ.get("TOMTOM_API_KEY", "")
 # Optional: Open-Meteo paid tier (higher limits). Free tier needs no key (ADR-002).
 OPEN_METEO_API_KEY = os.environ.get("OPEN_METEO_API_KEY", "")
+# Who fetches the forecast (ADR-002): "client" (default; the browser, each visitor's own free
+# quota, because Render's shared outbound IP exhausts Open-Meteo's per-IP free tier) or
+# "server". A paid OPEN_METEO_API_KEY always makes the server fetch.
+WEATHER_SOURCE = os.environ.get("WEATHER_SOURCE", "client").lower()
 
 INSTALLED_APPS = [
     "django.contrib.contenttypes",
@@ -106,8 +110,8 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "routing.errors.problem_details_handler",
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_THROTTLE_RATES": {
-        "plan": os.environ.get("THROTTLE_PLAN", "30/hour"),
-        "heatmap": os.environ.get("THROTTLE_HEATMAP", "30/hour"),
+        "plan": os.environ.get("THROTTLE_PLAN", "60/hour"),  # 2 requests per plan (weather exchange)
+        "heatmap": os.environ.get("THROTTLE_HEATMAP", "60/hour"),
         "geocode": os.environ.get("THROTTLE_GEOCODE", "240/hour"),
     },
 }

@@ -17,7 +17,7 @@ Coverage is the US, Canada and Australia, with an Imperial/Metric toggle.
 
 ## Run it locally
 
-You need Python 3.12 (`uv` is easiest), Node 22, and a free [TomTom developer key](https://developer.tomtom.com/). Weather comes from Open-Meteo and needs no key.
+You need Python 3.12 (`uv` is easiest), Node 22, and a free [TomTom developer key](https://developer.tomtom.com/). Weather comes from Open-Meteo and needs no key; by default the **browser** fetches it (see below).
 
 ```bash
 cp .env.example .env            # then put your TOMTOM_API_KEY in .env (never commit it)
@@ -50,7 +50,8 @@ Browser (React + MapLibre)                Django / DRF (stateless, no DB)
  TripForm ──POST /api/v1/plan──▶ PlanView ─▶ plan_service
                                          ├─ TomTom truck routing (weight-aware, alternatives, via-point retry)
                                          ├─ checkpoints every N mi + piecewise ETA (guidance time marks)
-                                         ├─ Open-Meteo hourly, batched ≤100 pts, cached per place per day (30 min)
+                                         ├─ weather: 428 WEATHER_NEEDED → browser fetches Open-Meteo → same request + weather
+                                         │  (or the server fetches, with a paid key / WEATHER_SOURCE=server)
                                          ├─ risk.classify (wind/rain/snow + load rules)
                                          └─ recommend (no-travel → severe → high → avg risk → time)
  WeatherTimeline ─POST /api/v1/heatmap─▶ heatmap_service: corridor grid ≤150 pts × 49 h, same classifier
@@ -92,8 +93,9 @@ The corridor grid (≤ 150 points × 49 hours) is uploaded to the map **once**, 
 **Measured in Chrome**, 147 slider steps across three full sweeps: **0 long tasks and 0 API requests**. One 56 ms task occurred once, on the first sweep after load.
 
 ## Limits and operations
-- **TomTom free tier:** 2,500 requests/day. A long truck route takes TomTom about 3–5 s (measured); results are cached for 10 min. The API throttles per IP: plan 30/h, heatmap 30/h, geocode 240/h.
-- **Open-Meteo free tier:** 600 calls/min, 5,000/h, 10,000/day per IP, and each location counts as a call.
+- **TomTom free tier:** 2,500 requests/day. A long truck route takes TomTom about 3–5 s (measured); results are cached for 10 min. The API throttles per IP: plan 60/h, heatmap 60/h (each takes two calls with the weather exchange), geocode 240/h.
+- **Who fetches the weather:** the browser, by default (ADR-002 revision). Open-Meteo's free quota is per IP and Render's outbound IP is shared with other apps, so server-side fetches got 429 right after deploying. Now `/plan` and `/heatmap` first answer `428 WEATHER_NEEDED` listing the points and dates; the browser fetches them from Open-Meteo and repeats the request with the data, and the server applies the same rules. Results are identical on both paths (checked live). `WEATHER_SOURCE=server` or a paid `OPEN_METEO_API_KEY` switches to server fetching.
+- **Open-Meteo free tier:** 600 calls/min, 5,000/h, 10,000/day per IP (now the visitor's IP), and each location counts as a call.
   - A new long trip uses about 280. Re-planning the same trip (e.g. a different interval) is served from cache.
   - Above about 2 new trips per minute, the API answers 429 "Too many requests".
   - Set `OPEN_METEO_API_KEY` to use the paid tier.
@@ -113,4 +115,4 @@ No other settings are needed: `RENDER_EXTERNAL_HOSTNAME` is added to the allowed
 
 **Verified locally in production mode** (`docker build` then `docker run -e PORT=10000 -e DJANGO_DEBUG=false …`): health 200, HTTP → HTTPS redirect, SPA and deep links served, hashed assets cached for a year, wrong `Host` rejected (400), HSTS / nosniff / `X-Frame-Options: DENY`, live geocode and plan, about 135 MB memory (free plan: 512 MB), API key never in logs.
 
-**Free plan notes:** the service sleeps after about 15 minutes idle; the first visit then takes up to a minute (the app shows a "Starting the server…" note). Open-Meteo's free tier is shared by everyone on Render's outbound IPs, so heavy use can hit its limits (the app shows `RATE_LIMITED`); set `OPEN_METEO_API_KEY` to avoid that.
+**Free plan notes:** the service sleeps after about 15 minutes idle; the first visit then takes up to a minute (the app shows a "Starting the server…" note). Weather is fetched by each visitor's browser, so Render's shared outbound IP no longer matters for Open-Meteo's free quota. `OPEN_METEO_API_KEY` is optional; setting it makes the server fetch the weather instead.

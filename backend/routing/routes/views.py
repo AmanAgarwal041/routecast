@@ -10,7 +10,9 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from ..providers.base import WeatherProvider
 from ..providers.openmeteo import OpenMeteoClient
+from ..providers.supplied import SuppliedWeather
 from ..providers.tomtom import TomTomClient
 from ..schemas.responses import (
     GeocodeResponseSerializer,
@@ -40,8 +42,12 @@ def routing_provider() -> TomTomClient:
     return TomTomClient(settings.TOMTOM_API_KEY, _http())
 
 
-def weather_provider() -> OpenMeteoClient:
-    return OpenMeteoClient(_http(), settings.OPEN_METEO_API_KEY)
+def weather_provider(supplied: dict | None = None) -> WeatherProvider:
+    """Server fetches only with a paid key or WEATHER_SOURCE=server; otherwise the browser
+    fetches the forecast and sends it back (ADR-002: shared free-tier IPs on Render)."""
+    if settings.OPEN_METEO_API_KEY or settings.WEATHER_SOURCE == "server":
+        return OpenMeteoClient(_http(), settings.OPEN_METEO_API_KEY)
+    return SuppliedWeather(supplied)
 
 
 class ThrottledView(APIView):
@@ -74,7 +80,7 @@ class PlanView(ThrottledView):
 
     @extend_schema(request=PlanRequestSerializer, responses={
         200: PlanResponseSerializer, 400: ProblemSerializer, 422: ProblemSerializer,
-        429: ProblemSerializer, 502: ProblemSerializer})
+        428: ProblemSerializer, 429: ProblemSerializer, 502: ProblemSerializer})
     def post(self, request):
         s = PlanRequestSerializer(data=request.data)
         s.is_valid(raise_exception=True)
@@ -86,7 +92,7 @@ class PlanView(ThrottledView):
             load_lb=v["load_weight_lb"],
             interval_mi=int(v["interval_miles"]),
         )
-        body, source = plan_trip(inp, routing_provider(), weather_provider())
+        body, source = plan_trip(inp, routing_provider(), weather_provider(v.get("weather")))
         return Response(body, headers={"X-Data-Source": source})
 
 
@@ -94,14 +100,14 @@ class HeatmapView(ThrottledView):
     throttle_scope = "heatmap"
 
     @extend_schema(request=HeatmapRequestSerializer, responses={
-        200: HeatmapResponseSerializer, 400: ProblemSerializer, 429: ProblemSerializer,
-        502: ProblemSerializer})
+        200: HeatmapResponseSerializer, 400: ProblemSerializer, 428: ProblemSerializer,
+        429: ProblemSerializer, 502: ProblemSerializer})
     def post(self, request):
         s = HeatmapRequestSerializer(data=request.data)
         s.is_valid(raise_exception=True)
         routes = [[(lat, lon) for lon, lat in line] for line in s.validated_data["routes"]]
         body, source = build_heatmap(routes, s.validated_data["load_weight_lb"],
-                                     weather_provider())
+                                     weather_provider(s.validated_data.get("weather")))
         return Response(body, headers={"X-Data-Source": source})
 
 

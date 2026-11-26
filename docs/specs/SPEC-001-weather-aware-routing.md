@@ -259,6 +259,11 @@ This is greenfield. The structure follows the principles:
 - **Q7:** Theme for the redesign?
   **A7:** Light only, with pastel colours. Pastels are used for surfaces and fills, with deep "ink" text colours for contrast (S8). (User, 2026-11-26.)
 
+- **Q8:** Open-Meteo answers 429 on Render's free plan because the outbound IP is shared. How should weather be fetched?
+  **A8:** The browser fetches it from Open-Meteo (each visitor's own free quota) and sends it with the request; the server keeps all the rules. `/plan` and `/heatmap` first answer 428 `WEATHER_NEEDED` with what to fetch. See ADR-002 revision. (User, 2026-11-26.)
+- **Q9:** Should the ranking treat tiny average-risk differences as a tie?
+  **A9:** No. Keep the brief's order exactly. (User, 2026-11-26.)
+
 **Defaults (accepted with A5 unless the reviewer says otherwise):**
 - **OQ1:** Classify wind on the sustained 10 m speed. Gusts are displayed but not scored.
 - **OQ2:** Resolved by A4.

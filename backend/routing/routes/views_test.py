@@ -9,6 +9,8 @@ from ..providers.fixtures.synthetic import CHICAGO, DENVER
 from ..services.fakes import FakeRouting, FakeWeather, provider_route
 from . import views
 
+REAL_WEATHER_PROVIDER = views.weather_provider
+
 SYDNEY = (-33.8688, 151.2093)
 
 
@@ -18,7 +20,7 @@ def setup(monkeypatch):
     monkeypatch.setattr(views, "routing_provider", lambda: FakeRouting(
         [provider_route(DENVER, CHICAGO, 54_000), provider_route(DENVER, CHICAGO, 56_000, bow=1.5),
          provider_route(DENVER, CHICAGO, 58_000, bow=-1.5)]))
-    monkeypatch.setattr(views, "weather_provider", lambda: FakeWeather())
+    monkeypatch.setattr(views, "weather_provider", lambda supplied=None: FakeWeather())
 
 
 def body(**over):
@@ -78,7 +80,7 @@ def test_upstream_failure_is_stable_code_without_upstream_text(monkeypatch, exc,
             raise exc()
 
     monkeypatch.setattr(views, "routing_provider", lambda: Boom()) if exc is RoutingUnavailable \
-        else monkeypatch.setattr(views, "weather_provider", lambda: Boom())
+        else monkeypatch.setattr(views, "weather_provider", lambda supplied=None: Boom())
     resp = APIClient().post("/api/v1/plan", body(), format="json")
     assert resp.status_code == status
     data = resp.json()
@@ -129,3 +131,69 @@ def test_throttle_returns_problem(settings, monkeypatch):
     resp = c.post("/api/v1/plan", body(), format="json")
     assert resp.status_code == 429
     assert resp.json()["code"] == "RATE_LIMITED" and "Retry-After" in resp
+
+
+def browser_fetch(req: dict, wind=lambda lat, lon: 5.0) -> dict:
+    """What the frontend does after WEATHER_NEEDED: one Open-Meteo `hourly` per point."""
+    start = datetime.fromisoformat(req["start_date"]).replace(tzinfo=UTC)
+    days = (datetime.fromisoformat(req["end_date"]) - datetime.fromisoformat(req["start_date"])).days + 1
+    t = [int(start.timestamp()) + 3600 * h for h in range(24 * days)]
+    return {"start_date": req["start_date"], "end_date": req["end_date"], "locations": [
+        {"lat": lat, "lon": lon, "hourly": {
+            "time": t, "wind_speed_10m": [wind(lat, lon)] * len(t), "wind_gusts_10m": [60.0] * len(t),
+            "rain": [0.0] * len(t), "showers": [0.0] * len(t), "snowfall": [0.0] * len(t)}}
+        for lat, lon in req["points"]]}
+
+
+@pytest.fixture
+def browser_weather(monkeypatch, settings):
+    settings.OPEN_METEO_API_KEY = ""
+    settings.WEATHER_SOURCE = "client"
+    monkeypatch.setattr(views, "weather_provider", REAL_WEATHER_PROVIDER)
+
+
+def test_plan_weather_exchange_uses_browser_forecast(browser_weather):
+    c = APIClient()
+    first = c.post("/api/v1/plan", body(), format="json")
+    assert first.status_code == 428
+    req = first.json()["weather_request"]
+    assert first.json()["code"] == "WEATHER_NEEDED" and req["points"] and req["hourly"].startswith("wind_speed_10m")
+
+    # 50 mph everywhere + 35,000 lb load -> No Travel under the PDF's load rule.
+    second = c.post("/api/v1/plan", body(weather=browser_fetch(req, wind=lambda *_: 50.0)), format="json")
+    assert second.status_code == 200
+    assert second["X-Data-Source"] == "client"
+    cps = second.json()["routes"][0]["checkpoints"]
+    assert {cp["level_label"] for cp in cps} == {"No Travel"}
+
+
+def test_out_of_range_browser_values_become_unknown(browser_weather):
+    c = APIClient()
+    req = c.post("/api/v1/plan", body(), format="json").json()["weather_request"]
+    resp = c.post("/api/v1/plan", body(weather=browser_fetch(req, wind=lambda *_: 9999.0)), format="json")
+    assert resp.status_code == 200
+    assert {cp["level"] for cp in resp.json()["routes"][0]["checkpoints"]} == {None}
+
+
+def test_partial_browser_weather_asks_again_for_the_rest(browser_weather):
+    c = APIClient()
+    req = c.post("/api/v1/plan", body(), format="json").json()["weather_request"]
+    half = browser_fetch(req)
+    half["locations"] = half["locations"][: len(half["locations"]) // 2]
+    again = c.post("/api/v1/plan", body(weather=half), format="json")
+    assert again.status_code == 428
+    assert len(again.json()["weather_request"]["points"]) == len(req["points"]) - len(half["locations"])
+
+
+def test_heatmap_weather_exchange(browser_weather):
+    c = APIClient()
+    hm = {"routes": [[[DENVER[1], DENVER[0]], [CHICAGO[1], CHICAGO[0]]]], "load_weight_lb": 20000}
+    first = c.post("/api/v1/heatmap", hm, format="json")
+    assert first.status_code == 428
+    resp = c.post("/api/v1/heatmap", {**hm, "weather": browser_fetch(first.json()["weather_request"])}, format="json")
+    assert resp.status_code == 200 and len(resp.json()["hours"]) == 49
+
+
+def test_paid_key_keeps_server_fetching(settings):
+    settings.OPEN_METEO_API_KEY = "test-key"
+    assert type(REAL_WEATHER_PROVIDER()).__name__ == "OpenMeteoClient"

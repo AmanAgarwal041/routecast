@@ -26,12 +26,44 @@ class PointSerializer(serializers.Serializer):
     label = serializers.CharField(max_length=200, required=False, allow_blank=True)
 
 
+MAX_HOURS = 24 * 17  # 16-day forecast + a day of margin
+def _series() -> serializers.ListField:
+    # A new field per name: DRF binds each field instance to a single name.
+    return serializers.ListField(child=serializers.FloatField(allow_null=True), max_length=MAX_HOURS)
+
+
+class HourlyWeatherSerializer(serializers.Serializer):
+    """One Open-Meteo `hourly` object, as returned to the browser (mph, inches, unix time)."""
+
+    time = serializers.ListField(child=serializers.IntegerField(), min_length=24, max_length=MAX_HOURS)
+    wind_speed_10m = _series()
+    wind_gusts_10m = _series()
+    rain = _series()
+    showers = _series()
+    snowfall = _series()
+
+
+class LocationWeatherSerializer(serializers.Serializer):
+    lat = serializers.FloatField(min_value=-90, max_value=90)
+    lon = serializers.FloatField(min_value=-180, max_value=180)
+    hourly = HourlyWeatherSerializer()
+
+
+class SuppliedWeatherSerializer(serializers.Serializer):
+    """Forecasts the browser fetched after a WEATHER_NEEDED reply (ADR-002)."""
+
+    start_date = serializers.DateField()
+    end_date = serializers.DateField()
+    locations = serializers.ListField(child=LocationWeatherSerializer(), max_length=400)
+
+
 class PlanRequestSerializer(serializers.Serializer):
     origin = PointSerializer()
     destination = PointSerializer()
     departure_time = serializers.DateTimeField()
     load_weight_lb = serializers.FloatField(min_value=1_000, max_value=80_000)
     interval_miles = serializers.ChoiceField(choices=[10, 25, 50])
+    weather = SuppliedWeatherSerializer(required=False)
 
     def validate_departure_time(self, value: datetime) -> datetime:
         if value.tzinfo is None:
@@ -70,6 +102,7 @@ class LineField(serializers.ListField):
 class HeatmapRequestSerializer(serializers.Serializer):
     routes = serializers.ListField(child=LineField(), min_length=1, max_length=3)
     load_weight_lb = serializers.FloatField(min_value=1_000, max_value=80_000)
+    weather = SuppliedWeatherSerializer(required=False)
 
     def validate_routes(self, value: list) -> list:
         for line in value:

@@ -100,11 +100,22 @@ class HealthResponseSerializer(serializers.Serializer):
     cache_backend = serializers.CharField()
 
 
+class WeatherRequestSerializer(serializers.Serializer):
+    """What the browser must fetch from Open-Meteo (WEATHER_NEEDED, ADR-002)."""
+
+    points = serializers.ListField(
+        child=serializers.ListField(child=serializers.FloatField(), min_length=2, max_length=2))
+    start_date = serializers.DateField()
+    end_date = serializers.DateField()
+    hourly = serializers.CharField()
+
+
 class ProblemSerializer(serializers.Serializer):
     type = serializers.CharField()
     title = serializers.CharField()
     status = serializers.IntegerField()
     code = serializers.ChoiceField(choices=[
         "VALIDATION_ERROR", "NO_ROUTE", "ROUTING_UNAVAILABLE", "WEATHER_UNAVAILABLE",
-        "RATE_LIMITED", "NOT_FOUND", "INTERNAL_ERROR"])
+        "WEATHER_NEEDED", "RATE_LIMITED", "NOT_FOUND", "INTERNAL_ERROR"])
     errors = serializers.DictField(required=False)
+    weather_request = WeatherRequestSerializer(required=False)

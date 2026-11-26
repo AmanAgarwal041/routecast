@@ -22,6 +22,7 @@ COPY --from=web /web/dist /app/frontend/dist
 RUN useradd --create-home app && chown -R app /app
 USER app
 EXPOSE 8000
-# 2 workers fit Render's free 512 MB; threads overlap the upstream API waits.
-# No gunicorn access log: our own request log line omits query strings (B14, X5).
-CMD ["sh", "-c", "exec gunicorn config.wsgi:application --bind 0.0.0.0:${PORT} --workers 2 --threads 4 --timeout 60"]
+# One worker so its in-memory cache is shared: the browser weather exchange (ADR-002) sends
+# each plan twice and the second call must reuse the cached TomTom routes. Threads overlap the
+# upstream API waits. No gunicorn access log: our request log line omits query strings (B14, X5).
+CMD ["sh", "-c", "exec gunicorn config.wsgi:application --bind 0.0.0.0:${PORT} --workers 1 --threads 8 --timeout 60"]

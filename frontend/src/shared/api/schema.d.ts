@@ -95,12 +95,13 @@ export interface components {
          *     * `NO_ROUTE` - NO_ROUTE
          *     * `ROUTING_UNAVAILABLE` - ROUTING_UNAVAILABLE
          *     * `WEATHER_UNAVAILABLE` - WEATHER_UNAVAILABLE
+         *     * `WEATHER_NEEDED` - WEATHER_NEEDED
          *     * `RATE_LIMITED` - RATE_LIMITED
          *     * `NOT_FOUND` - NOT_FOUND
          *     * `INTERNAL_ERROR` - INTERNAL_ERROR
          * @enum {string}
          */
-        CodeEnum: "VALIDATION_ERROR" | "NO_ROUTE" | "ROUTING_UNAVAILABLE" | "WEATHER_UNAVAILABLE" | "RATE_LIMITED" | "NOT_FOUND" | "INTERNAL_ERROR";
+        CodeEnum: "VALIDATION_ERROR" | "NO_ROUTE" | "ROUTING_UNAVAILABLE" | "WEATHER_UNAVAILABLE" | "WEATHER_NEEDED" | "RATE_LIMITED" | "NOT_FOUND" | "INTERNAL_ERROR";
         /**
          * @description * `no_travel` - no_travel
          *     * `no_travel_miles` - no_travel_miles
@@ -125,6 +126,7 @@ export interface components {
             routes: number[][][];
             /** Format: double */
             load_weight_lb: number;
+            weather?: components["schemas"]["SuppliedWeather"];
         };
         HeatmapResponse: {
             hours: string[];
@@ -138,6 +140,15 @@ export interface components {
             rain_in_hr: (number | null)[][];
             snow_in_hr: (number | null)[][];
         };
+        /** @description One Open-Meteo `hourly` object, as returned to the browser (mph, inches, unix time). */
+        HourlyWeather: {
+            time: number[];
+            wind_speed_10m: (number | null)[];
+            wind_gusts_10m: (number | null)[];
+            rain: (number | null)[];
+            showers: (number | null)[];
+            snowfall: (number | null)[];
+        };
         /**
          * @description * `10` - 10
          *     * `25` - 25
@@ -145,6 +156,13 @@ export interface components {
          * @enum {integer}
          */
         IntervalMilesEnum: 10 | 25 | 50;
+        LocationWeather: {
+            /** Format: double */
+            lat: number;
+            /** Format: double */
+            lon: number;
+            hourly: components["schemas"]["HourlyWeather"];
+        };
         Place: {
             label: string;
             /** Format: double */
@@ -160,6 +178,7 @@ export interface components {
             /** Format: double */
             load_weight_lb: number;
             interval_miles: components["schemas"]["IntervalMilesEnum"];
+            weather?: components["schemas"]["SuppliedWeather"];
         };
         PlanResponse: {
             routes: components["schemas"]["Route"][];
@@ -184,6 +203,7 @@ export interface components {
             errors?: {
                 [key: string]: unknown;
             };
+            weather_request?: components["schemas"]["WeatherRequest"];
         };
         Recommendation: {
             route_id: string;
@@ -219,6 +239,23 @@ export interface components {
             peak_level: number;
             peak_label: string;
             has_no_travel: boolean;
+        };
+        /** @description Forecasts the browser fetched after a WEATHER_NEEDED reply (ADR-002). */
+        SuppliedWeather: {
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            locations: components["schemas"]["LocationWeather"][];
+        };
+        /** @description What the browser must fetch from Open-Meteo (WEATHER_NEEDED, ADR-002). */
+        WeatherRequest: {
+            points: number[][];
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            hourly: string;
         };
         WeatherSample: {
             /** Format: double */
@@ -324,6 +361,14 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -372,6 +417,14 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            428: {
                 headers: {
                     [name: string]: unknown;
                 };

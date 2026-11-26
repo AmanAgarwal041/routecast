@@ -93,3 +93,11 @@ Other findings:
 - `manage.py check --deploy`: 4 warnings accepted: W003 (no CSRF middleware: no sessions, cookies or forms; JSON API only), W005/W021 (HSTS subdomains/preload: `onrender.com` subdomains are not ours), W009 (only with the dummy key used for the check; Render generates the real one).
 - Fixed: plain `pytest` failed without `DJANGO_DEBUG=true` in the shell; tests now use `config/settings_test.py`. Backend 119 passed, ruff clean.
 - Blocker for deploying: no Git remote; Render deploys from a GitHub/GitLab repo.
+
+## Browser weather exchange, 2026-11-26 (after the first Render deploy hit Open-Meteo 429)
+- Cause: Open-Meteo's free quota is per IP; Render's outbound IP is shared, so it was exhausted by other tenants (`rate limited (50 locations requested)` on the first plan; the same request worked locally).
+- Fix (owner choice): the browser fetches the forecast; `/plan` and `/heatmap` answer 428 `WEATHER_NEEDED` first. ADR-002 revised; SPEC-001 Q8.
+- Checks run: backend pytest 128 passed (new: `supplied_test.py`, view tests for the 428→200 exchange, partial data, out-of-range values, heatmap, paid-key path), ruff clean; frontend vitest 30 passed (new: `browserWeather.test.ts`), tsc and eslint clean, build ok; OpenAPI regenerated.
+- Live parity (Denver→Chicago, 42,000 lb, 25 mi, 115 points): server-fetched vs browser-supplied → checkpoint levels and readings, summaries and recommendation identical.
+- Chrome, local: `/plan` 428 → 200, `/heatmap` 428 → 200, four Open-Meteo GETs from the browser, all 200.
+- Not yet verified on Render: needs a redeploy.

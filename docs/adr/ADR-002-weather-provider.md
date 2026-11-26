@@ -37,6 +37,21 @@ Result: a new long trip costs about 280 location-calls (about 140 checkpoints + 
 - Trade-off: precipitation is the total for the *preceding hour*, so we must align the hour carefully (SPEC-001 FR-4).
 - Snowfall units must be verified against a live response when the provider is built. This goes in the slice-3 PR.
 
+**Revision (2026-11-26, after the first Render deploy): the browser fetches the forecast.**
+On Render's free plan, the first plan after deploying failed with Open-Meteo 429 (`rate limited (50 locations requested)`), although the same request worked locally. Open-Meteo's free quota is per IP and Render's outbound IPs are shared with other tenants, so the quota is used up by traffic that isn't ours. Options considered (owner chose the first):
+1. **Browser fetches, server classifies (chosen).** Each visitor uses their own IP's free quota; no key, no cost.
+2. Paid `OPEN_METEO_API_KEY`: no code change, monthly cost. Still supported: setting the key switches back to server fetching.
+3. Server first, browser fallback on 429: two paths to maintain and test.
+4. Another provider with a per-key free quota: their free tiers forecast about 3 days, too short for the 14-day departure window.
+
+How it works (`providers/supplied.py`, `shared/api/browserWeather.ts`):
+- `/plan` and `/heatmap` without weather answer **428 `WEATHER_NEEDED`** with `weather_request`: the snapped points, UTC start/end dates and hourly fields still needed.
+- The browser fetches exactly that from Open-Meteo, with the same parameters the server used (mph, inch, GMT, unixtime, batches of ≤100), and repeats the request with `weather` (the raw `hourly` objects).
+- The server parses it with the same `split_days` code as its own fetch, then runs the unchanged pipeline. Verified on a live Denver→Chicago trip (115 points): checkpoint levels and weather, summaries and the recommendation are identical on both paths.
+- The TomTom routes from the first call are reused from the route cache (one gunicorn worker so the in-memory cache is shared). Each plan or heatmap now costs two API calls, so their rate limits doubled to 60/h.
+- Trust: supplied data only affects the requester's own result, is range-checked (out-of-range or missing → Unknown, never Low), and never enters the shared cache.
+- `WEATHER_SOURCE=server` (or a paid key) restores server-side fetching.
+
 ## Consequences
 - The `WeatherProvider` protocol exposes only `hourly(points, start, end)` (B16).
 - A cache keyed by the coordinate rounded to 0.05° plus the UTC day, with a 30-minute TTL (P7).

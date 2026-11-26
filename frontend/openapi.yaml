@@ -78,6 +78,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
           description: ''
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
         '429':
           content:
             application/json:
@@ -117,6 +123,12 @@ paths:
                 $ref: '#/components/schemas/Problem'
           description: ''
         '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: ''
+        '428':
           content:
             application/json:
               schema:
@@ -191,6 +203,7 @@ components:
       - NO_ROUTE
       - ROUTING_UNAVAILABLE
       - WEATHER_UNAVAILABLE
+      - WEATHER_NEEDED
       - RATE_LIMITED
       - NOT_FOUND
       - INTERNAL_ERROR
@@ -200,6 +213,7 @@ components:
         * `NO_ROUTE` - NO_ROUTE
         * `ROUTING_UNAVAILABLE` - ROUTING_UNAVAILABLE
         * `WEATHER_UNAVAILABLE` - WEATHER_UNAVAILABLE
+        * `WEATHER_NEEDED` - WEATHER_NEEDED
         * `RATE_LIMITED` - RATE_LIMITED
         * `NOT_FOUND` - NOT_FOUND
         * `INTERNAL_ERROR` - INTERNAL_ERROR
@@ -268,6 +282,8 @@ components:
           format: double
           maximum: 80000
           minimum: 1000
+        weather:
+          $ref: '#/components/schemas/SuppliedWeather'
       required:
       - load_weight_lb
       - routes
@@ -332,6 +348,59 @@ components:
       - snow_in_hr
       - spacing_km
       - wind_mph
+    HourlyWeather:
+      type: object
+      description: One Open-Meteo `hourly` object, as returned to the browser (mph,
+        inches, unix time).
+      properties:
+        time:
+          type: array
+          items:
+            type: integer
+          maxItems: 408
+          minItems: 24
+        wind_speed_10m:
+          type: array
+          items:
+            type: number
+            format: double
+            nullable: true
+          maxItems: 408
+        wind_gusts_10m:
+          type: array
+          items:
+            type: number
+            format: double
+            nullable: true
+          maxItems: 408
+        rain:
+          type: array
+          items:
+            type: number
+            format: double
+            nullable: true
+          maxItems: 408
+        showers:
+          type: array
+          items:
+            type: number
+            format: double
+            nullable: true
+          maxItems: 408
+        snowfall:
+          type: array
+          items:
+            type: number
+            format: double
+            nullable: true
+          maxItems: 408
+      required:
+      - rain
+      - showers
+      - snowfall
+      - time
+      - wind_gusts_10m
+      - wind_speed_10m
     IntervalMilesEnum:
       enum:
       - 10
@@ -342,6 +411,25 @@ components:
         * `10` - 10
         * `25` - 25
         * `50` - 50
+    LocationWeather:
+      type: object
+      properties:
+        lat:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        lon:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        hourly:
+          $ref: '#/components/schemas/HourlyWeather'
+      required:
+      - hourly
+      - lat
+      - lon
     Place:
       type: object
       properties:
@@ -374,6 +462,8 @@ components:
           minimum: 1000
         interval_miles:
           $ref: '#/components/schemas/IntervalMilesEnum'
+        weather:
+          $ref: '#/components/schemas/SuppliedWeather'
       required:
       - departure_time
       - destination
@@ -437,6 +527,8 @@ components:
         errors:
           type: object
           additionalProperties: {}
+        weather_request:
+          $ref: '#/components/schemas/WeatherRequest'
       required:
       - code
       - status
@@ -534,6 +626,51 @@ components:
       - peak_label
       - peak_level
       - unknown_mi
+    SuppliedWeather:
+      type: object
+      description: Forecasts the browser fetched after a WEATHER_NEEDED reply (ADR-002).
+      properties:
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocationWeather'
+          maxItems: 400
+      required:
+      - end_date
+      - locations
+      - start_date
+    WeatherRequest:
+      type: object
+      description: What the browser must fetch from Open-Meteo (WEATHER_NEEDED, ADR-002).
+      properties:
+        points:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+              format: double
+            maxItems: 2
+            minItems: 2
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        hourly:
+          type: string
+      required:
+      - end_date
+      - hourly
+      - points
+      - start_date
     WeatherSample:
       type: object
       properties:

@@ -130,7 +130,7 @@ class OpenMeteoClient:
                 if len(items) != len(batch):
                     last_error = "location count mismatch"
                     break
-                per_point = [self._split_days(item["hourly"]) for item in items]
+                per_point = [split_days(item["hourly"]) for item in items]
                 expected = (last - first).days + 1
                 if any(len(days) != expected or len(days[-1][0]) != 24 for days in per_point):
                     last_error = "incomplete days in response"
@@ -145,15 +145,16 @@ class OpenMeteoClient:
         log.error("open-meteo fetch failed: %s", last_error)
         raise WeatherUnavailable()
 
-    @staticmethod
-    def _split_days(h: dict) -> list[DayData]:
-        """Columns for one location, split into 24-hour UTC days (the cache unit)."""
-        def col(name: str) -> list[float]:
-            # Missing values become NaN -> "unknown" risk, never a silent Low (SPEC-001 §8).
-            return [float(v) if v is not None else nan for v in h.get(name, [])]
 
-        epochs = [int(t) for t in h["time"]]
-        wind, gust, snow = col("wind_speed_10m"), col("wind_gusts_10m"), col("snowfall")
-        rain = [a + b for a, b in zip(col("rain"), col("showers"), strict=True)]
-        return [(epochs[i:i + 24], wind[i:i + 24], gust[i:i + 24], rain[i:i + 24], snow[i:i + 24])
-                for i in range(0, len(epochs), 24)]
+def split_days(h: dict) -> list[DayData]:
+    """Columns of one Open-Meteo `hourly` object, split into 24-hour UTC days (the cache unit).
+    Used for server fetches and for forecasts the browser fetched and sent back."""
+    def col(name: str) -> list[float]:
+        # Missing values become NaN -> "unknown" risk, never a silent Low (SPEC-001 §8).
+        return [float(v) if v is not None else nan for v in h.get(name, [])]
+
+    epochs = [int(t) for t in h["time"]]
+    wind, gust, snow = col("wind_speed_10m"), col("wind_gusts_10m"), col("snowfall")
+    rain = [a + b for a, b in zip(col("rain"), col("showers"), strict=True)]
+    return [(epochs[i:i + 24], wind[i:i + 24], gust[i:i + 24], rain[i:i + 24], snow[i:i + 24])
+            for i in range(0, len(epochs), 24)]

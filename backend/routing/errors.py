@@ -9,7 +9,8 @@ import logging
 from rest_framework import exceptions
 from rest_framework.response import Response
 
-from .providers.base import ProviderError
+from .providers.base import ProviderError, WeatherNeeded
+from .providers.openmeteo import HOURLY
 
 log = logging.getLogger("routecast.errors")
 
@@ -19,13 +20,14 @@ TITLES = {
     "ROUTING_UNAVAILABLE": "The routing service is unavailable right now. Please try again.",
     "WEATHER_UNAVAILABLE": "The weather service is unavailable right now. Please try again.",
     "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+    "WEATHER_NEEDED": "Fetch these forecasts from Open-Meteo and send them with the request.",
     "NOT_FOUND": "Not found.",
     "INTERNAL_ERROR": "Something went wrong on our side.",
 }
 
 
-def problem(code: str, status: int, errors: dict | None = None, headers: dict | None = None
-            ) -> Response:
+def problem(code: str, status: int, errors: dict | None = None, headers: dict | None = None,
+            extra: dict | None = None) -> Response:
     body = {
         "type": f"https://routecast.app/problems/{code.lower().replace('_', '-')}",
         "title": TITLES.get(code, code),
@@ -34,11 +36,22 @@ def problem(code: str, status: int, errors: dict | None = None, headers: dict | 
     }
     if errors:
         body["errors"] = errors
+    if extra:
+        body.update(extra)
     resp = Response(body, status=status, headers=headers, content_type="application/problem+json")
     return resp
 
 
 def problem_details_handler(exc, context):
+    if isinstance(exc, WeatherNeeded):
+        # Step one of the browser weather exchange (ADR-002): exactly what to fetch, with the
+        # same parameters the server would use, so both paths parse identical data.
+        return problem("WEATHER_NEEDED", 428, extra={"weather_request": {
+            "points": [[lat, lon] for lat, lon in exc.points],
+            "start_date": exc.start_date,
+            "end_date": exc.end_date,
+            "hourly": HOURLY,
+        }})
     if isinstance(exc, ProviderError):
         return problem(exc.code, exc.status)
     if isinstance(exc, exceptions.Throttled):

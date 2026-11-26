@@ -50,6 +50,23 @@ class UpstreamRateLimited(ProviderError):
     status = 429
 
 
+class WeatherNeeded(ProviderError):
+    """The browser must fetch these forecasts from Open-Meteo and send them back (ADR-002 rev.).
+
+    Not a failure: step one of the two-step weather exchange. The response tells the client
+    exactly which snapped points and UTC dates to fetch.
+    """
+
+    code = "WEATHER_NEEDED"
+    status = 428
+
+    def __init__(self, points: list[LatLon], start_date: str, end_date: str):
+        super().__init__()
+        self.points = points
+        self.start_date = start_date
+        self.end_date = end_date
+
+
 class RoutingProvider(Protocol):
     def calculate_routes(self, origin: LatLon, destination: LatLon, departure: datetime,
                          weight_lb: float, via: LatLon | None = None) -> list[ProviderRoute]: ...
