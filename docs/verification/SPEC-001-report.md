@@ -68,3 +68,9 @@ Other findings:
 - New dependency `motion` (B11, recorded in SPEC-001 §15). Map controls moved to bottom-right so the folded drawer does not collide with them.
 - Checks run: vitest 21/21 passed (new: `routeStats.test.ts`, `RouteStats.test.tsx`), `tsc` clean, `eslint` clean, `vite build` ok.
 - Manual: Chrome at 1048×819 with live data, Denver→Chicago (hover B updates stats to 16 h 18 min / 1,168 mi / "Comparing"; drawer folds to letter strip) and Sydney→Melbourne. Phone layout (drawer rows inline in the bottom sheet) was not checked in a browser this round.
+
+## Layout revision, 2026-11-26 (owner request: docs-style sidebars with resize handles)
+- Desktop: docked left trip sidebar and right routes sidebar (sections: Routes, Weather over the next 48 h, Map key), each with a drag/keyboard resize handle (role=separator, arrows ±16 px, Home/End, double-click resets; width remembered per browser). Map controls moved into a Magic UI Dock; floating legend/timeline/drawer popups removed. Route rows use Magic UI MagicCard.
+- The map re-frames the routes after a plan arrives and whenever a sidebar opens or closes.
+- Checks run: vitest 23/23 passed (new `ResizableSidebar.test.tsx`; drawer test replaced by `RouteOptions`), `tsc` clean, `eslint` clean, build ok.
+- Manual (Chrome, 1048×819, live data, Denver→Chicago): hover Route B updated the stats; both handles dragged (right panel clamped at 280 px min); dock "Show all routes" and "Hide trip panel" worked. Phone layout not checked in a browser.

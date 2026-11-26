@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { PlanResponse, Route } from '../../shared/api/client';
-import { RouteDrawer } from '../route-list/RouteDrawer';
+import { RouteOptions } from '../route-list/RouteOptions';
 import { RouteStats } from './RouteStats';
 
 const mk = (id: string, name: string, severe: number, duration: number): Route => ({
@@ -54,22 +54,17 @@ describe('RouteStats (AC-6)', () => {
   });
 });
 
-describe('RouteDrawer', () => {
-  it('lists routes safest first, previews on hover and folds to letters', () => {
+describe('RouteOptions', () => {
+  it('lists routes safest first and previews on hover', () => {
     const onHover = vi.fn();
-    const onToggle = vi.fn();
-    const { rerender } = render(<RouteDrawer plan={plan} units="imperial" selectedId="r0" hoverId={null} open
-      onToggle={onToggle} onSelect={noop} onHover={onHover} />);
-    const rows = screen.getAllByRole('button', { pressed: undefined }).filter((el) => el.hasAttribute('aria-pressed'));
+    const onSelect = vi.fn();
+    render(<RouteOptions plan={plan} units="imperial" selectedId="r0" hoverId={null} onSelect={onSelect} onHover={onHover} />);
+    const rows = screen.getAllByRole('button').filter((el) => el.hasAttribute('aria-pressed'));
     expect(rows[0]).toHaveTextContent('Route A');
     expect(within(rows[0]).getByLabelText('Safest')).toBeInTheDocument();
     fireEvent.mouseEnter(rows[1]);
     expect(onHover).toHaveBeenCalledWith('r1');
-    fireEvent.click(screen.getByRole('button', { name: 'Hide routes' }));
-    expect(onToggle).toHaveBeenCalled();
-    rerender(<RouteDrawer plan={plan} units="imperial" selectedId="r0" hoverId={null} open={false}
-      onToggle={onToggle} onSelect={noop} onHover={onHover} />);
-    expect(screen.getByRole('button', { name: 'Show routes' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Route B, Severe' })).toBeInTheDocument();
+    fireEvent.click(rows[1]);
+    expect(onSelect).toHaveBeenCalledWith('r1');
   });
 });

@@ -17,4 +17,10 @@ export default tseslint.config(
       }],
     },
   },
+  {
+    // Magic UI components animate with motion values (pointer position, size), which can only be
+    // passed through `style`; colours there still come from the CSS-variable tokens.
+    files: ['src/components/ui/magic/**'],
+    rules: { 'no-restricted-syntax': 'off' },
+  },
 );

@@ -19,7 +19,7 @@ interface Props {
 
 const MAX = 48;
 const PLAY_MS = 450;
-const TICKS = [0, 12, 24, 36, 48];
+const TICKS = [0, 24, 48];
 
 /**
  * "Weather at <time>" slider over the next 48 hours (hour 0 = now, SPEC-001 A3).
@@ -75,17 +75,17 @@ function WeatherTimelineInner({ heat, loading, failed, onRetry, hourIndex, onCha
   const worstNow = riskInfo(worst[local]);
   return (
     <div className="flex items-center gap-3">
-      <Button variant="primary" size="icon" className="h-12 w-12 shrink-0"
+      <Button variant="primary" size="icon" className="h-10 w-10 shrink-0 rounded-full"
         aria-label={playing ? 'Pause weather animation' : 'Play weather for the next 48 hours'}
         icon={playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
         onClick={() => setPlaying((p) => !p)} />
       <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-2">
-          <p className="text-lg font-bold leading-tight" aria-live="polite">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+          <p className="text-base font-bold leading-tight" aria-live="polite">
             <span className="text-sm font-semibold text-content-muted">Weather </span>{label}
           </p>
-          <p className="truncate text-sm text-content-muted">
-            Worst nearby: <span className={`font-semibold ${worstNow.key === 'low' ? 'text-content' : worstNow.text}`}>{worstNow.label}</span>
+          <p className="truncate text-xs text-content-muted">
+            Worst: <span className={`font-semibold ${worstNow.key === 'low' ? 'text-content' : worstNow.text}`}>{worstNow.label}</span>
           </p>
         </div>
         <div className="mt-1 flex h-1.5 gap-px overflow-hidden rounded-sm" aria-hidden="true">

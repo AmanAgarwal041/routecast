@@ -1,11 +1,11 @@
 import type { MapLayerMouseEvent, PaddingOptions } from 'maplibre-gl';
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import Map, { AttributionControl, Layer, type MapRef, NavigationControl, Popup, Source } from 'react-map-gl/maplibre';
+import { memo, type RefObject, useEffect, useMemo, useState } from 'react';
+import Map, { AttributionControl, Layer, type MapRef, Popup, Source } from 'react-map-gl/maplibre';
 import { useMapTheme } from '../../hooks/trip-planner/useMapTheme';
 import type { HeatmapResponse, PlanResponse } from '../../shared/api/client';
 import { centerLatitude, heatColor, heatmapGeoJSON, heatOpacity, heatRadius } from '../../shared/map/heatmapData';
 import { checkpointLayer, LAYER_IDS, routeCasingLayer, routeLineLayer, truckLayer } from '../../shared/map/layers';
-import { checkpointPoints, routesBounds, routeSegments, truckPositions } from '../../shared/map/routeData';
+import { checkpointPoints, routeSegments, truckPositions } from '../../shared/map/routeData';
 import type { UnitSystem } from '../../shared/units';
 import { CheckpointPopup } from './CheckpointPopup';
 import { RouteLabels } from './RouteLabels';
@@ -24,6 +24,9 @@ interface Props {
   activeCheckpoint: CheckpointRef | null;
   units: UnitSystem;
   padding: PaddingOptions;
+  /** The page drives zoom and fit from the dock. */
+  mapRef: RefObject<MapRef>;
+  showHeat: boolean;
   onSelectRoute: (id: string) => void;
   onHoverRoute: (id: string | null) => void;
   onSelectCheckpoint: (ref: CheckpointRef | null) => void;
@@ -41,10 +44,9 @@ const INITIAL = {
 };
 
 function RouteMapInner({
-  plan, heat, hourIndex, hourTime, focusId, activeCheckpoint, units, padding,
+  plan, heat, hourIndex, hourTime, focusId, activeCheckpoint, units, padding, mapRef, showHeat,
   onSelectRoute, onHoverRoute, onSelectCheckpoint,
 }: Props) {
-  const mapRef = useRef<MapRef>(null);
   const { styleUrl, palette, accent } = useMapTheme();
   const [cursor, setCursor] = useState('');
   const routes = useMemo(() => plan?.routes ?? [], [plan]);
@@ -71,13 +73,7 @@ function RouteMapInner({
       map.setPaintProperty(LAYER_IDS.heat, 'circle-opacity', heatOpacity(hourIndex));
     });
     return () => cancelAnimationFrame(frame);
-  }, [hourIndex, heat, palette, heatPaint]);
-
-  // Frame all routes whenever a new plan arrives.
-  useEffect(() => {
-    const bounds = plan && routesBounds(plan.routes);
-    if (bounds) mapRef.current?.fitBounds(bounds, { padding, duration: 900, maxZoom: 11 });
-  }, [plan]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [hourIndex, heat, palette, heatPaint, mapRef]);
 
   const active = useMemo(() => {
     if (!activeCheckpoint) return null;
@@ -122,12 +118,10 @@ function RouteMapInner({
         e.target.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
       }}
     >
-      <NavigationControl position="bottom-right" showCompass={false} />
-      {/* Top-right keeps the credit clear of the docked timeline and panel. */}
       <AttributionControl position="bottom-right" compact customAttribution={DATA_CREDITS} />
       {heatData && heatPaint && (
         <Source id="heat" type="geojson" data={heatData}>
-          <Layer id={LAYER_IDS.heat} type="circle" paint={heatPaint} />
+          <Layer id={LAYER_IDS.heat} type="circle" paint={heatPaint} layout={{ visibility: showHeat ? 'visible' : 'none' }} />
         </Source>
       )}
       {plan && (

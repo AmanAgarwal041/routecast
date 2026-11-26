@@ -3,6 +3,7 @@ import { memo } from 'react';
 import type { Route } from '../../shared/api/client';
 import { formatClock, formatDuration } from '../../shared/format';
 import { fmt, type UnitSystem } from '../../shared/units';
+import { MagicCard } from '../ui/magic/MagicCard';
 import { RiskPill } from '../ui/RiskPill';
 import { RouteLetter } from '../ui/RouteLetter';
 import { RiskBar } from './RiskBar';
@@ -21,13 +22,13 @@ interface Props {
 export const RouteRow = memo(function RouteRow({ route, units, best, selected, previewing, onSelect, onHover }: Props) {
   const s = route.summary;
   return (
+    <MagicCard className={selected ? 'ring-1 ring-accent/40' : ''}>
     <button type="button" aria-pressed={selected}
       onClick={() => onSelect(route.id)}
       onMouseEnter={() => onHover(route.id)} onMouseLeave={() => onHover(null)}
       onFocus={() => onHover(route.id)} onBlur={() => onHover(null)}
-      className={`group w-full rounded-sm border px-3 py-2.5 text-left transition-all ${
-        selected ? 'border-accent/40 bg-accent-soft/60 ring-1 ring-accent/30'
-          : previewing ? 'border-accent/30 bg-surface' : 'hairline bg-surface/70 hover:bg-surface'}`}>
+      className={`w-full px-3 py-2.5 text-left transition-colors ${
+        selected ? 'bg-accent-soft/50' : previewing ? 'bg-accent-soft/25' : ''}`}>
       <div className="flex items-center gap-2">
         <RouteLetter name={route.name} active={selected} />
         <span className="flex-1 whitespace-nowrap text-sm font-bold">{route.name}</span>
@@ -44,5 +45,6 @@ export const RouteRow = memo(function RouteRow({ route, units, best, selected, p
       </p>
       <div className="mt-2"><RiskBar summary={s} units={units} compact /></div>
     </button>
+    </MagicCard>
   );
 });
