@@ -38,8 +38,8 @@ export const TextInput = forwardRef<HTMLInputElement, InputProps>(function TextI
 ) {
   return (
     <div
-      className={`flex h-12 items-center gap-2 rounded border bg-surface/80 px-3 transition-colors
-        focus-within:border-focus ${invalid ? 'border-danger' : 'hairline'} ${className}`}
+      className={`flex h-12 items-center gap-2 rounded border bg-surface px-3 transition-colors
+        focus-within:border-focus focus-within:ring-2 focus-within:ring-accent-soft ${invalid ? 'border-danger bg-danger-soft/40' : 'hairline'} ${className}`}
     >
       {leading && <span className="shrink-0 text-content-muted">{leading}</span>}
       <input

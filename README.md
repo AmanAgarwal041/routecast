@@ -79,7 +79,9 @@ Browser (React + MapLibre)                Django / DRF (stateless, no DB)
 - **Wind:** classification uses sustained 10 m wind. Gusts are shown but not scored.
 - **Precipitation timing:** Open-Meteo's precipitation is the total for the *preceding* hour. A truck at 14:20 reads the 15:00 value, which is the hour it is driving through. Wind is interpolated between hours.
 - **Rain and snow:** rain is `rain + showers`. Snow is `snowfall`, in inches (checked against a live response).
-- **Miles per level:** each checkpoint represents the road up to the next checkpoint, so the miles at each level add up to the route length.
+- **Miles per level:** each checkpoint stands for the stretch of road centred on it (half-way to each neighbour), so the miles at each level add up to the route length and the destination's weather counts too.
+- **Rounding:** readings are rounded to what the driver sees (whole mph; rain 0.01 in/h; snow 0.1 in/h) *before* classifying, so a shown value never contradicts its level.
+- **Non-stop ETAs:** times are TomTom's non-stop driving ETAs, with no rest breaks modelled. Real hours-of-service rules (US: 30 min after 8 h, 10 h off after 11 h) mean later checkpoints are reached later. Trips over 8 h show this note in the app.
 - **Missing forecast:** missing or out-of-horizon weather is **Unknown**, never silently counted as Low.
 - **Departure window:** departure must be between 1 h ago and 14 days ahead, inside Open-Meteo's 16-day horizon.
 - **Units:** the API is always imperial. Metric affects only input and display.

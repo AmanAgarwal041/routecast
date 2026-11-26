@@ -26,7 +26,12 @@ export function RouteList({ plan, units, selectedId, hoverId, activeCheckpoint, 
           Strong wind or heavy rain or snow is on every route at this time. Consider leaving later.
         </Alert>
       )}
-      {plan.notes.map((n) => <Alert key={n} tone="info" title={n} />)}
+      {plan.notes.map((n) => {
+        const cut = n.indexOf('. ');
+        return cut > 0
+          ? <Alert key={n} tone="info" title={n.slice(0, cut + 1)}>{n.slice(cut + 2)}</Alert>
+          : <Alert key={n} tone="info" title={n} />;
+      })}
       {ordered.map((r) => (
         <RouteCard
           key={r.id}

@@ -89,7 +89,7 @@ function WeatherTimelineInner({ heat, loading, failed, onRetry, hourIndex, onCha
           </p>
         </div>
         <div className="mt-1 flex h-1.5 gap-px overflow-hidden rounded-sm" aria-hidden="true">
-          {worst.map((lvl, i) => <span key={i} className={`flex-1 ${lvl <= 0 ? 'bg-content/10' : riskInfo(lvl).bg}`} />)}
+          {worst.map((lvl, i) => <span key={i} className={`flex-1 ${lvl <= 0 ? 'bg-risk-low-soft' : riskInfo(lvl).bg}`} />)}
         </div>
         <input
           type="range" min={0} max={MAX} step={1} value={local}

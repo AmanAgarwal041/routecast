@@ -8,6 +8,7 @@ import { checkpointLayer, LAYER_IDS, routeCasingLayer, routeLineLayer, truckLaye
 import { checkpointPoints, routesBounds, routeSegments, truckPositions } from '../../shared/map/routeData';
 import type { UnitSystem } from '../../shared/units';
 import { CheckpointPopup } from './CheckpointPopup';
+import { RouteLabels } from './RouteLabels';
 
 export interface CheckpointRef {
   routeId: string;
@@ -116,6 +117,10 @@ function RouteMapInner({
       dragRotate={false}
       touchPitch={false}
       reuseMaps
+      onLoad={(e) => {
+        // Start the credits collapsed behind the (i) button so they never cover the legend.
+        e.target.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+      }}
     >
       <NavigationControl position="top-right" showCompass={false} />
       {/* Top-right keeps the credit clear of the docked timeline and panel. */}
@@ -137,6 +142,7 @@ function RouteMapInner({
           <Source id="trucks" type="geojson" data={trucks}>
             <Layer {...truckLayer(palette, accent)} />
           </Source>
+          <RouteLabels plan={plan} focusId={focusId} onSelect={onSelectRoute} />
         </>
       )}
       {active && (

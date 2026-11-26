@@ -49,8 +49,16 @@ class Checkpoint:
     lat: float
     lon: float
     offset_mi: float
-    segment_mi: float  # distance this checkpoint represents: [offset, next offset)
+    # Stretch of road this checkpoint's weather stands for: half-way to each neighbour.
+    # Centred (not "until the next checkpoint") so the destination also owns road and its
+    # weather counts in the miles-per-level totals. The stretches tile the route exactly.
+    start_mi: float
+    end_mi: float
     eta: datetime
+
+    @property
+    def segment_mi(self) -> float:
+        return self.end_mi - self.start_mi
 
 
 def sample_checkpoints(
@@ -74,7 +82,8 @@ def sample_checkpoints(
     out = []
     for i, d in enumerate(offsets):
         lat, lon = point_at(points, cum, d)
-        nxt = offsets[i + 1] if i + 1 < len(offsets) else d
+        start = (offsets[i - 1] + d) / 2 if i > 0 else 0.0
+        end = (d + offsets[i + 1]) / 2 if i + 1 < len(offsets) else total
         eta = departure + timedelta(seconds=time_model.elapsed_s(d * scale))
-        out.append(Checkpoint(i, lat, lon, d, nxt - d, eta))
+        out.append(Checkpoint(i, lat, lon, d, start, end, eta))
     return out

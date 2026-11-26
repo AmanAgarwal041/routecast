@@ -93,9 +93,16 @@ def _reason(step: str, best: tuple, other: tuple, other_name: str) -> str:
         return f"Fewest severe-weather miles: {a:.1f} mi vs {b:.1f} mi on {other_name}."
     if step == "high_miles":
         return f"Same severe exposure, fewer high-risk miles: {a:.1f} mi vs {b:.1f} mi on {other_name}."
-    if step == "avg_risk":
-        return f"Similar exposure, calmer weather overall (average risk {a:.2f} vs {b:.2f} on {other_name})."
     return f"Weather risk is the same, so the fastest: {_fmt_duration(a)} vs {_fmt_duration(b)} on {other_name}."
+
+
+def _calmer_reason(best: RouteSummary, other: RouteSummary, other_name: str) -> str:
+    """Average-risk step in driver terms. Earlier steps tie on No-Travel/Severe/High miles, so the
+    difference comes from Moderate weather."""
+    a, b = best.miles_by_level["Moderate"], other.miles_by_level["Moderate"]
+    worse = best.miles_by_level["High"] + best.miles_by_level["Severe"]
+    lead = "No high-risk weather on either route" if worse == 0 else "Same severe and high-risk miles"
+    return f"{lead}, and less moderate weather: {a:.0f} mi vs {b:.0f} mi on {other_name}."
 
 
 def recommend(routes: list[tuple[str, str, RouteSummary]]) -> Recommendation:
@@ -113,7 +120,8 @@ def recommend(routes: list[tuple[str, str, RouteSummary]]) -> Recommendation:
         reason = f"Same risk and travel time as {second_name}; either route is fine."
         step = "tie"
     else:
-        reason = _reason(step, k_best, k_second, second_name)
+        reason = (_calmer_reason(best, second, second_name) if step == "avg_risk"
+                  else _reason(step, k_best, k_second, second_name))
     if warning:
         reason = "Every route meets No-Travel weather. Consider delaying departure. " + reason
     return Recommendation(best_id, step, reason, warning, [r[0] for r in ranked])

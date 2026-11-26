@@ -1,6 +1,6 @@
 import type { HeatmapResponse, Route } from '../api/client';
 import { heatColor, heatmapGeoJSON, heatRadius, worstByHour } from './heatmapData';
-import { checkpointPoints, pointAlong, routeSegments, routesBounds, thinLine, truckPositions } from './routeData';
+import { checkpointPoints, labelPositions, pointAlong, routeSegments, routesBounds, thinLine, truckPositions } from './routeData';
 
 const t0 = Date.parse('2026-12-01T10:00:00Z');
 const iso = (h: number) => new Date(t0 + h * 3600_000).toISOString();
@@ -48,6 +48,13 @@ describe('route features', () => {
     expect(routesBounds([route('a')])).toEqual([[0, 0], [0, 2]]);
     expect(thinLine(Array.from({ length: 1000 }, (_, i) => [i, 0]), 10)).toHaveLength(10);
   });
+});
+
+it('places labels where routes differ, not where they overlap', () => {
+  const a = route('a');
+  const b = { ...route('b'), geometry: [[0, 0], [0, 1], [1, 1.5], [0, 2]] }; // shares [0,0]-[0,1] with a
+  const [, pb] = labelPositions([a, b]);
+  expect(pb[0]).toBeGreaterThan(0.3); // on b's own detour, away from a
 });
 
 describe('heatmap data', () => {

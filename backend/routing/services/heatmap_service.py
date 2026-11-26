@@ -44,9 +44,9 @@ def build_heatmap(routes: list[list[LatLon]], load_lb: float, weather: WeatherPr
                 continue
             r_row.append(int(classify(sample.wind_mph, sample.rain_in_hr, sample.snow_in_hr,
                                       load_lb).level))
-            w_row.append(round(sample.wind_mph, 1))
-            rn_row.append(round(sample.rain_in_hr, 3))
-            sn_row.append(round(sample.snow_in_hr, 2))
+            w_row.append(sample.wind_mph)  # quantized: same values the level was computed from
+            rn_row.append(sample.rain_in_hr)
+            sn_row.append(sample.snow_in_hr)
         risk.append(r_row)
         wind.append(w_row)
         rain.append(rn_row)

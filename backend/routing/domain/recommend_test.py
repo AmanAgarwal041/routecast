@@ -52,6 +52,7 @@ def test_step_average_risk():
     b = route((10, L.MODERATE), (90, L.LOW), duration=999)
     rec = pick(a, b)
     assert (rec.route_id, rec.decided_by) == ("r1", "avg_risk")
+    assert rec.reason == "No high-risk weather on either route, and less moderate weather: 10 mi vs 50 mi on Route A."
 
 
 def test_step_duration():

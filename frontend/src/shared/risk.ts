@@ -10,30 +10,32 @@ export interface RiskInfo {
   label: string;
   /** Plain words for drivers. */
   hint: string;
-  /** Tailwind classes using the risk tokens. */
+  /** Tailwind classes using the risk tokens: ink text, line-colour fill, pastel background. */
   text: string;
   bg: string;
   dot: string;
+  soft: string;
 }
 
+// Literal class names so Tailwind's scanner keeps them (no string building).
 const LEVELS: Record<RiskKey, RiskInfo> = {
-  low: { key: 'low', label: 'Low', hint: 'Clear driving', text: 'text-risk-low', bg: 'bg-risk-low', dot: 'bg-risk-low' },
+  low: { key: 'low', label: 'Low', hint: 'Clear driving', text: 'text-risk-low-ink', bg: 'bg-risk-low', dot: 'bg-risk-low', soft: 'bg-risk-low-soft' },
   moderate: {
-    key: 'moderate', label: 'Moderate', hint: 'Drive with care', text: 'text-risk-moderate',
-    bg: 'bg-risk-moderate', dot: 'bg-risk-moderate',
+    key: 'moderate', label: 'Moderate', hint: 'Drive with care', text: 'text-risk-moderate-ink',
+    bg: 'bg-risk-moderate', dot: 'bg-risk-moderate', soft: 'bg-risk-moderate-soft',
   },
-  high: { key: 'high', label: 'High', hint: 'Risky weather', text: 'text-risk-high', bg: 'bg-risk-high', dot: 'bg-risk-high' },
+  high: { key: 'high', label: 'High', hint: 'Risky weather', text: 'text-risk-high-ink', bg: 'bg-risk-high', dot: 'bg-risk-high', soft: 'bg-risk-high-soft' },
   severe: {
-    key: 'severe', label: 'Severe', hint: 'Dangerous for trucks', text: 'text-risk-severe',
-    bg: 'bg-risk-severe', dot: 'bg-risk-severe',
+    key: 'severe', label: 'Severe', hint: 'Dangerous for trucks', text: 'text-risk-severe-ink',
+    bg: 'bg-risk-severe', dot: 'bg-risk-severe', soft: 'bg-risk-severe-soft',
   },
   'no-travel': {
-    key: 'no-travel', label: 'No Travel', hint: 'Do not drive', text: 'text-risk-no-travel',
-    bg: 'bg-risk-no-travel', dot: 'bg-risk-no-travel',
+    key: 'no-travel', label: 'No Travel', hint: 'Do not drive', text: 'text-risk-no-travel-ink',
+    bg: 'bg-risk-no-travel', dot: 'bg-risk-no-travel', soft: 'bg-risk-no-travel-soft',
   },
   unknown: {
-    key: 'unknown', label: 'Unknown', hint: 'No forecast yet', text: 'text-risk-unknown',
-    bg: 'bg-risk-unknown', dot: 'bg-risk-unknown',
+    key: 'unknown', label: 'Unknown', hint: 'No forecast yet', text: 'text-risk-unknown-ink',
+    bg: 'bg-risk-unknown', dot: 'bg-risk-unknown', soft: 'bg-risk-unknown-soft',
   },
 };
 

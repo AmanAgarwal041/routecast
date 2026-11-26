@@ -24,9 +24,13 @@ def test_spacing_and_destination(interval):
         assert cp.offset_mi == pytest.approx(k * interval, abs=0.05)
     assert cps[-1].offset_mi == pytest.approx(total)
     assert (cps[-1].lat, cps[-1].lon) == pts[-1]
-    # Segments tile the whole route exactly.
+    # Stretches are centred on each checkpoint and tile the whole route exactly.
     assert sum(cp.segment_mi for cp in cps) == pytest.approx(total)
-    assert cps[-1].segment_mi == 0
+    assert cps[0].start_mi == 0 and cps[-1].end_mi == pytest.approx(total)
+    assert cps[0].segment_mi == pytest.approx(interval / 2)
+    assert cps[-1].segment_mi > 0  # regression: destination weather must count in the totals
+    for a, b in zip(cps, cps[1:], strict=False):
+        assert a.end_mi == pytest.approx(b.start_mi)
 
 
 def test_points_are_on_route_at_offset():

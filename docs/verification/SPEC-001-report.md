@@ -24,3 +24,41 @@ Notes
 - The UI walkthrough used synthetic route lines because no TomTom key was available. Route shapes on the map were therefore not real roads; weather, risk, ranking, heatmap and rendering were real.
 - Phone layout was checked in a 390 px iframe (the automated browser window could not be resized).
 - 2026-11-26: TomTom key added, live routing verified. Found and fixed the Open-Meteo per-location quota issue (ADR-002 correction).
+
+## Live evaluation, 2026-11-26 (independent re-implementation of the PDF rules vs API output)
+Script: re-derives every rule from the brief without importing app code. Run against live TomTom + Open-Meteo for
+Denver→Chicago (42,000 lb) and Sydney→Melbourne (40,000 lb) at 25 mi.
+
+Checks:
+- checkpoint spacing; checkpoints on the drawn line
+- ETAs: monotonic, start at departure, end at arrival
+- every checkpoint level vs the PDF table + load rules
+- miles-per-level sum vs distance
+- recommendation vs an independent ranking
+- spot weather vs raw Open-Meteo at the unsnapped point, with independent hour alignment
+- heatmap points within 40 km of a route, and every heatmap cell re-classified
+
+| Run | Checks | Issues | Notes |
+|---|---|---|---|
+| Before fixes | 273 | 1 | 4/6,762 heatmap cells: snow 0.496 shown as "0.5" but classified Low. Also seen (not a check failure): Moderate destination checkpoint owned 0 mi, so the verdict said "Some weather" while the bar was 100% Low |
+| After fixes | 270 | 0 | quantize-before-classify; centred checkpoint stretches |
+
+Other findings:
+- **ETAs are non-stop.** Denver→Chicago runs 14.2 h straight. A6 decided: document, don't model; a note shows on trips over 8 h.
+- **Snapping to 0.05°** moves a sample up to ~3.5 km. The worst spot-check difference was 1.8 mph of wind.
+- **Average-risk reason** used to print "average risk 0.00 vs 0.01"; it now states moderate miles in words.
+
+## Requirements coverage (fs-assessment-spotter.pdf)
+| Requirement | Status | Where |
+|---|---|---|
+| Inputs: origin & destination, departure date/time, load weight | Done | `TripForm`, `PlaceAutocomplete` (TomTom search US/CA/AU), `DepartureField` |
+| 3 route options from a routing API | Done (2–3 when fewer exist, stated in UI) | `providers/tomtom.py` truck mode + weight, `plan_service.find_routes` via-point retry |
+| Weather every 10/25/50 mi at the truck's ETA at each checkpoint | Done | `domain/checkpoints.py` (piecewise ETA from guidance), `domain/weather.py` (hour alignment) |
+| Risk from the provided thresholds + load rules | Done | `domain/risk.py`, verified on 270 live checks |
+| Recommend best route: Severe miles → High miles → avg risk → time | Done (plus No-Travel guard first) | `domain/recommend.py`, reason names the deciding step |
+| Show all routes, checkpoints, risk levels, ETAs, route summaries **on a map** | Done | risk-coloured segments, checkpoint dots + popups (ETA, readings, level, why), route summary chips on the map, cards |
+| Weather heatmap along the corridor with 0–48 h slider | Done | `corridor.py` + `heatmap_service.py`; slider swaps paint expression only (0 long tasks, 0 requests per sweep) |
+| React + Django | Done | `frontend/`, `backend/` |
+| GitHub repo | Pending | no remote configured |
+| Hosted app | Pending (config ready) | `Dockerfile`, `render.yaml`; deploy not requested |
+| 5–10 min Loom walkthrough | Owner's task | n/a |

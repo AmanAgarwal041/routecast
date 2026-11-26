@@ -11,6 +11,7 @@ export default {
     colors: {
       transparent: 'transparent',
       current: 'currentColor',
+      canvas: token('canvas'),
       surface: token('surface'),
       'surface-strong': token('surface-strong'),
       content: token('content'),
@@ -19,16 +20,17 @@ export default {
       border: token('border'),
       accent: token('accent'),
       'accent-strong': token('accent-strong'),
+      'accent-soft': token('accent-soft'),
       danger: token('danger'),
+      'danger-soft': token('danger-soft'),
       focus: token('focus'),
-      risk: {
-        low: token('risk-low'),
-        moderate: token('risk-moderate'),
-        high: token('risk-high'),
-        severe: token('risk-severe'),
-        'no-travel': token('risk-no-travel'),
-        unknown: token('risk-unknown'),
-      },
+      risk: Object.fromEntries(
+        ['low', 'moderate', 'high', 'severe', 'no-travel', 'unknown'].flatMap((k) => [
+          [k, token(`risk-${k}`)],
+          [`${k}-soft`, token(`risk-${k}-soft`)],
+          [`${k}-ink`, token(`risk-${k}-ink`)],
+        ]),
+      ),
     },
     borderRadius: { none: '0', sm: 'var(--radius-sm)', DEFAULT: 'var(--radius)', full: '9999px' },
     fontFamily: { sans: 'var(--font-sans)', mono: 'var(--font-mono)' },

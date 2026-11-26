@@ -37,7 +37,7 @@ def test_three_routes_full_response():
     assert r["geometry"][0] == [round(DENVER[1], 5), round(DENVER[0], 5)]
     assert body["recommendation"]["route_id"] == "r0"
     assert body["recommendation"]["decided_by"] == "duration"
-    assert body["notes"] == []
+    assert len(body["notes"]) == 1 and body["notes"][0].startswith("Times assume non-stop driving")
 
 
 def test_eta_uses_time_marks():
@@ -71,7 +71,7 @@ def test_duplicates_removed_and_via_retry_fills_up():
     routing = FakeRouting([provider_route(DENVER, CHICAGO, 54_000), dup], via_results=[via_route])
     body, _ = plan_trip(inp(), routing, FakeWeather())
     assert len(body["routes"]) == 2
-    assert body["notes"] == ["Only 2 distinct truck routes found for this trip."]
+    assert body["notes"][0] == "Only 2 distinct truck routes found for this trip."
     assert routing.calls[0] is None and len(routing.calls) == 3  # primary + both via sides
 
 
@@ -99,3 +99,20 @@ def test_heatmap_shape_and_classifier():
     assert 0 < len(body["lat"]) <= 150
     assert len(body["risk"]) == len(body["lat"]) and len(body["risk"][0]) == HOURS
     assert set(v for row in body["risk"] for v in row) == {3}  # Severe via load rule
+
+
+def test_destination_weather_counts_in_miles():
+    """Regression: a Moderate destination checkpoint owned 0 miles, so the verdict said
+    'Some weather' while the risk bar showed 100% Low."""
+    def wx(lat, lon):
+        return (28.0, 0.0, 0.0) if lon > -88.0 else (5.0, 0.0, 0.0)  # windy only at Chicago
+
+    body, _ = plan_trip(inp(), FakeRouting([provider_route(DENVER, CHICAGO, 54_000)]), FakeWeather(wx))
+    s = body["routes"][0]["summary"]
+    assert s["peak_label"] == "Moderate"
+    assert s["miles_by_level"]["Moderate"] > 0
+
+
+def test_short_trip_has_no_rest_note():
+    body, _ = plan_trip(inp(), FakeRouting([provider_route(DENVER, CHICAGO, 6 * 3600)]), FakeWeather())
+    assert not any(n.startswith("Times assume") for n in body["notes"])

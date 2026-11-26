@@ -77,8 +77,8 @@ A truck driver or dispatcher needs to choose the **safest route** for a specific
 - **FR-2 Time model:** build a piecewise-linear function from distance to elapsed time, using the guidance instruction points `(routeOffsetInMeters, travelTimeInSeconds)` plus `(0,0)` and `(length, travelTime)`. Do not assume a uniform speed.
 - **FR-3 Checkpoints:**
   - Sample at 0, N, 2N, … miles along the polyline's cumulative haversine distance, and always include the destination.
-  - `eta_i = departure + T(d_i)`.
-  - Each checkpoint owns the segment `[d_i, d_{i+1})`, and the last checkpoint owns zero length. As a result, the segment lengths add up to exactly the route length.
+  - `eta_i = departure + T(d_i)`. These are the routing provider's non-stop ETAs. Rest breaks are not modelled: user decision 2026-11-26, document and don't model. Trips over 8 h carry a note saying so.
+  - **Each checkpoint stands for the stretch centred on it:** from half-way to the previous checkpoint to half-way to the next. The first covers from 0 and the last covers to the end. The stretches tile the route exactly, and the destination's weather counts in the miles-per-level totals. *(Revised 2026-11-26. The first version used `[d_i, d_{i+1})`, so the destination owned 0 miles and could make a route's verdict disagree with its risk bar.)*
 - **FR-4 Weather:**
   - Request from Open-Meteo: `hourly=wind_speed_10m,wind_gusts_10m,rain,showers,snowfall`, `wind_speed_unit=mph`, `precipitation_unit=inch`, `timezone=GMT`, fetching whole UTC days (`start_date`/`end_date`) that cover all ETAs. Data is cached per location per day (ADR-002).
   - Batch at most 100 coordinates per request and run batches in parallel.
@@ -92,6 +92,7 @@ A truck driver or dispatcher needs to choose the **safest route** for a specific
   | Rain (in/hr) | ≥ 0.10 | ≥ 0.25 | ≥ 0.50 | > 1.00 |
   | Snow (in/hr) | ≥ 0.5 | ≥ 1.0 | ≥ 2.0 | > 3.0 |
 
+  - Readings are quantized to the precision shown to drivers **before** classifying, rounding halves up: wind to whole mph, rain to 0.01 in/h, snow to 0.1 in/h. A displayed value and its level then always agree with the table. *(Revised 2026-11-26 after live evaluation found a raw 0.496 in/h of snow shown as "0.5" but classified Low.)*
   - The level is `max(wind, rain, snow)`.
   - The load rules then apply: if 45 ≤ wind < 55 and load > 30,000 lb, the level becomes NO_TRAVEL. If 35 ≤ wind < 45 and load > 40,000 lb, the level becomes `max(level, SEVERE)`. Wind ≥ 55 is NO_TRAVEL for any load.
   - The output includes a list of `drivers` strings that explain the level.
@@ -252,6 +253,11 @@ This is greenfield. The structure follows the principles:
 
 - **Q5:** Approve the spec and the proposed defaults (OQ1, OQ3, OQ4)?
   **A5:** "Approve. Start the implementation". UI direction given at the same time: simple glassmorphism, crisp edges, clean, built for drivers who are not tech-savvy. (User, 2026-11-25.) The front-matter `status`/`approvals` fields are left for the human reviewer to set (W2).
+
+- **Q6:** Should mandatory rest breaks (hours of service) be modelled in checkpoint ETAs?
+  **A6:** No. Document it and don't model it. ETAs are the routing provider's non-stop times, and trips over 8 h show a note in the app. (User, 2026-11-26.)
+- **Q7:** Theme for the redesign?
+  **A7:** Light only, with pastel colours. Pastels are used for surfaces and fills, with deep "ink" text colours for contrast (S8). (User, 2026-11-26.)
 
 **Defaults (accepted with A5 unless the reviewer says otherwise):**
 - **OQ1:** Classify wind on the sustained 10 m speed. Gusts are displayed but not scored.

@@ -33,7 +33,7 @@ export function DepartureField({ value, onChange, error }: Props) {
         {presets().map((p) => (
           <button key={p.label} type="button" aria-pressed={chosen === p.label}
             className={`h-9 rounded-sm border px-3 text-sm font-semibold transition-colors ${
-              chosen === p.label ? 'border-accent bg-accent text-content-inverse' : 'hairline bg-surface/60 hover:bg-surface'}`}
+              chosen === p.label ? 'border-accent/40 bg-accent-soft text-accent-strong' : 'hairline bg-surface text-content-muted hover:text-content'}`}
             onClick={() => { setChosen(p.label); onChange(p.date); }}>
             {p.label}
           </button>

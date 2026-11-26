@@ -24,6 +24,9 @@ TARGET_ROUTES = 3
 DUPLICATE_OVERLAP = 0.90  # share of a route within 200 m of another -> same route
 MAX_DETOUR = 1.5  # a via-point alternative may take at most 1.5x the fastest route's time
 FORECAST_HORIZON = timedelta(days=15)  # Open-Meteo serves 16 days; keep a safety margin
+# ETAs are the routing provider's non-stop times (user decision 2026-11-26: document, don't model
+# hours-of-service rest). Trips longer than the first mandatory US break (8 h) get a note.
+REST_BREAK_AFTER_S = 8 * 3600
 
 
 @dataclass(frozen=True)
@@ -108,8 +111,11 @@ def _geometry(points: list[LatLon], total_mi: float, cps: list[Checkpoint]
     line = simplify(points)
     cum = cumulative_mi(line)
     scale = cum[-1] / total_mi if total_mi else 0.0
-    idx = [min(bisect_left(cum, cp.offset_mi * scale), len(line) - 1) for cp in cps]
-    ranges = [(idx[i], idx[i + 1] if i + 1 < len(idx) else idx[i]) for i in range(len(idx))]
+    def vertex(mi: float) -> int:
+        return min(bisect_left(cum, mi * scale), len(line) - 1)
+
+    # Each checkpoint colours the stretch it stands for (centred on it, see Checkpoint).
+    ranges = [(vertex(cp.start_mi), vertex(cp.end_mi)) for cp in cps]
     return [[round(p[1], 5), round(p[0], 5)] for p in line], ranges
 
 
@@ -147,11 +153,12 @@ def plan_trip(inp: PlanInput, routing: RoutingProvider, weather: WeatherProvider
                 "lon": round(cp.lon, 5),
                 "offset_mi": round(cp.offset_mi, 2),
                 "eta": _iso(cp.eta),
+                # Already quantized to display precision (domain/weather.quantize).
                 "weather": None if not sample else {
-                    "wind_mph": round(sample.wind_mph, 1),
-                    "gust_mph": round(sample.gust_mph, 1),
-                    "rain_in_hr": round(sample.rain_in_hr, 3),
-                    "snow_in_hr": round(sample.snow_in_hr, 2),
+                    "wind_mph": sample.wind_mph,
+                    "gust_mph": sample.gust_mph,
+                    "rain_in_hr": sample.rain_in_hr,
+                    "snow_in_hr": sample.snow_in_hr,
                 },
                 "level": int(level) if level is not None else None,
                 "level_label": LABELS[level] if level is not None else "Unknown",
@@ -186,6 +193,9 @@ def plan_trip(inp: PlanInput, routing: RoutingProvider, weather: WeatherProvider
     if len(out_routes) < TARGET_ROUTES:
         notes.append(f"Only {len(out_routes)} distinct truck route"
                      f"{'s' if len(out_routes) != 1 else ''} found for this trip.")
+    if max(r["duration_s"] for r in out_routes) > REST_BREAK_AFTER_S:
+        notes.append("Times assume non-stop driving. Required rest breaks will make you reach later "
+                     "checkpoints later than shown, so check the weather slider for later hours too.")
     if any(r["summary"]["unknown_mi"] > 0 for r in out_routes):
         notes.append("Part of the trip is beyond the weather forecast range and is marked Unknown.")
     body = {

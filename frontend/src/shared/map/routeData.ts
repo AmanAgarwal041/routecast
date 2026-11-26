@@ -143,3 +143,32 @@ export function thinLine(coords: number[][], maxPoints = 600): number[][] {
   const step = (coords.length - 1) / (maxPoints - 1);
   return Array.from({ length: maxPoints }, (_, i) => coords[Math.round(i * step)]);
 }
+
+/**
+ * Where to put each route's summary label: the point along the route (15-85%) that is farthest
+ * from the other routes and from labels already placed. Alternatives often share long stretches,
+ * so a fixed midpoint would stack labels on top of each other.
+ */
+export function labelPositions(routes: Route[]): Position[] {
+  const sample = (coords: number[][], n = 200) =>
+    coords.filter((_, i) => i % Math.max(1, Math.floor(coords.length / n)) === 0).map(toPos);
+  const others = routes.map((r) => sample(r.geometry));
+  const placed: Position[] = [];
+  const dist = (a: Position, b: Position) => haversineMi(a, b);
+  return routes.map((r, i) => {
+    let best: Position = pointAlong(r.geometry, 0.5);
+    let bestScore = -1;
+    for (let f = 0.15; f <= 0.851; f += 0.05) {
+      const p = pointAlong(r.geometry, f);
+      let score = Infinity;
+      others.forEach((pts, j) => {
+        if (j !== i) for (const q of pts) score = Math.min(score, dist(p, q));
+      });
+      // Labels already placed count double, so two labels never sit on the same spot.
+      for (const q of placed) score = Math.min(score, dist(p, q) / 2);
+      if (score > bestScore) { bestScore = score; best = p; }
+    }
+    placed.push(best);
+    return best;
+  });
+}

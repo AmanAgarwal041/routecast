@@ -41,7 +41,8 @@ export function heatColor(hour: number, palette: RiskPalette): ExpressionSpecifi
 }
 
 export function heatOpacity(hour: number): ExpressionSpecification {
-  return ['match', prop(hour), 1, 0.34, 2, 0.42, 3, 0.5, 4, 0.56, 0];
+  // Tuned for pastel colours on the light basemap.
+  return ['match', prop(hour), 1, 0.5, 2, 0.55, 3, 0.6, 4, 0.65, 0];
 }
 
 /**
@@ -50,7 +51,7 @@ export function heatOpacity(hour: number): ExpressionSpecification {
  */
 export function heatRadius(spacingKm: number, latitude: number): ExpressionSpecification {
   const metresPerPxZ0 = (40075016.686 * Math.cos((latitude * Math.PI) / 180)) / 512;
-  const r0 = (spacingKm * 1000 * 0.85) / metresPerPxZ0;
+  const r0 = (spacingKm * 1000 * 1.1) / metresPerPxZ0; // >1: neighbours overlap into one field
   return ['interpolate', ['exponential', 2], ['zoom'], 0, r0, 20, r0 * 2 ** 20];
 }
 

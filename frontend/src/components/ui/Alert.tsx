@@ -9,9 +9,9 @@ interface Props {
 }
 
 const TONES = {
-  error: 'border-danger/40 text-danger',
-  warning: 'border-risk-high/50 text-risk-high',
-  info: 'hairline text-accent',
+  error: 'border-danger/30 bg-danger-soft text-danger',
+  warning: 'border-risk-high/40 bg-risk-high-soft text-risk-high-ink',
+  info: 'border-accent/20 bg-accent-soft/70 text-accent-strong',
 };
 
 export function Alert({ tone = 'error', title, children, action }: Props) {
@@ -19,7 +19,7 @@ export function Alert({ tone = 'error', title, children, action }: Props) {
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`flex gap-3 rounded border bg-surface/90 p-3 ${TONES[tone]}`}
+      className={`flex gap-3 rounded border p-3 ${TONES[tone]}`}
     >
       <Icon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
       <div className="min-w-0 flex-1 text-content">

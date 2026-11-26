@@ -25,14 +25,14 @@ export function SegmentedControl<T extends string | number>({
       <legend className={hideLabel ? 'sr-only' : 'mb-1.5 text-sm font-semibold text-content-muted'}>
         {label}
       </legend>
-      <div className="flex rounded border hairline bg-surface/60 p-0.5">
+      <div className="flex rounded border hairline bg-surface-strong p-0.5">
         {options.map((o) => {
           const checked = o.value === value;
           return (
             <label
               key={String(o.value)}
               className={`flex flex-1 cursor-pointer items-center justify-center rounded-sm px-2 font-semibold
-                transition-colors ${height} ${checked ? 'bg-accent text-content-inverse' : 'text-content hover:bg-content/5'}
+                transition-colors ${height} ${checked ? 'bg-accent-soft text-accent-strong shadow-sm ring-1 ring-accent/30' : 'text-content-muted hover:text-content'}
                 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus`}
             >
               <input
