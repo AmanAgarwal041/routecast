@@ -19,12 +19,12 @@ export function Alert({ tone = 'error', title, children, action }: Props) {
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`flex gap-3 rounded border p-3 ${TONES[tone]}`}
+      className={`flex gap-2 border p-2.5 text-sm ${TONES[tone]}`}
     >
-      <Icon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+      <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <div className="min-w-0 flex-1 text-content">
         <p className="font-semibold">{title}</p>
-        {children && <div className="mt-0.5 text-sm text-content-muted">{children}</div>}
+        {children && <div className="mt-0.5 text-xs text-content-muted">{children}</div>}
         {action && <div className="mt-2">{action}</div>}
       </div>
     </div>

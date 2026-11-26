@@ -14,10 +14,12 @@ interface Props {
   onChange: (place: Place | null) => void;
   error?: string;
   allowMyLocation?: boolean;
+  /** Inside a grouped box: the label sits inside the row and the row has no border. */
+  inline?: boolean;
 }
 
 /** Address search as an ARIA combobox: type 3+ letters, pick with tap or arrows + Enter (S8). */
-export function PlaceAutocomplete({ id, label, placeholder, icon, value, onChange, error, allowMyLocation }: Props) {
+export function PlaceAutocomplete({ id, label, placeholder, icon, value, onChange, error, allowMyLocation, inline = false }: Props) {
   const [text, setText] = useState(value?.label ?? '');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -74,20 +76,19 @@ export function PlaceAutocomplete({ id, label, placeholder, icon, value, onChang
   const trailing = text ? (
     <button type="button" aria-label={`Clear ${label}`} className="p-1 text-content-muted hover:text-content"
       onClick={() => { setText(''); onChange(null); }}>
-      <X className="h-4 w-4" />
+      <X className="h-3.5 w-3.5" />
     </button>
   ) : allowMyLocation ? (
     <button type="button" onClick={useMyLocation} disabled={locating} aria-label="Use my location"
-      className="flex items-center gap-1 rounded-sm px-1.5 py-1 text-sm font-semibold text-accent hover:bg-accent/10">
-      {locating ? <Spinner className="h-5 w-5" /> : <LocateFixed className="h-5 w-5" aria-hidden="true" />}
-      <span className="hidden sm:inline" aria-hidden="true">My location</span>
+      title="Use my location"
+      className="flex h-6 w-6 items-center justify-center text-accent hover:bg-accent/10">
+      {locating ? <Spinner className="h-4 w-4" /> : <LocateFixed className="h-4 w-4" aria-hidden="true" />}
     </button>
   ) : null;
 
   const showList = open && text.trim().length >= 3 && text !== value?.label;
 
-  return (
-    <Field id={id} label={label} error={error ?? locateError}>
+  const control = (
       <div className="relative">
         <TextInput
           id={id}
@@ -101,7 +102,12 @@ export function PlaceAutocomplete({ id, label, placeholder, icon, value, onChang
           placeholder={placeholder}
           value={text}
           invalid={Boolean(error)}
-          leading={icon}
+          bare={inline}
+          leading={inline ? (
+            <label htmlFor={id} className="flex w-14 items-center gap-1.5 text-xs font-medium text-content-muted">
+              {icon}{label}
+            </label>
+          ) : icon}
           trailing={trailing}
           onChange={(e) => {
             setText(e.target.value);
@@ -115,7 +121,7 @@ export function PlaceAutocomplete({ id, label, placeholder, icon, value, onChang
         />
         {showList && (
           <ul id={listId} role="listbox"
-            className="glass absolute left-0 right-0 top-full z-20 mt-1 max-h-72 overflow-auto py-1">
+            className="absolute left-0 right-0 top-full z-20 mt-px max-h-72 overflow-auto border border-border/30 bg-surface py-1 shadow-panel">
             {geo.isFetching && !results.length && (
               <li className="px-3 py-2"><Spinner className="h-4 w-4" label="Searching…" /></li>
             )}
@@ -125,7 +131,7 @@ export function PlaceAutocomplete({ id, label, placeholder, icon, value, onChang
             )}
             {results.map((p, i) => (
               <li key={`${p.label}-${i}`} id={`${listId}-${i}`} role="option" aria-selected={i === active}
-                className={`cursor-pointer px-3 py-2.5 text-base ${i === active ? 'bg-accent/15' : 'hover:bg-content/5'}`}
+                className={`cursor-pointer px-3 py-1.5 text-sm ${i === active ? 'bg-accent/15' : 'hover:bg-content/5'}`}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => choose(p)}>
                 {p.label}
@@ -134,6 +140,15 @@ export function PlaceAutocomplete({ id, label, placeholder, icon, value, onChang
           </ul>
         )}
       </div>
-    </Field>
   );
+  if (inline) {
+    const message = error ?? locateError;
+    return (
+      <>
+        {control}
+        {message && <p id={`${id}-error`} className="border-t border-border/20 px-2.5 py-1 text-xs font-medium text-danger">{message}</p>}
+      </>
+    );
+  }
+  return <Field id={id} label={label} error={error ?? locateError}>{control}</Field>;
 }

@@ -1,7 +1,7 @@
 import { CloudRain, Info, Minus, PanelLeft, PanelRight, Plus, Scan, X } from 'lucide-react';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { MapRef } from 'react-map-gl/maplibre';
-import { PanelHeader } from '../../components/app-shell/PanelHeader';
+import { BrandBadge } from '../../components/app-shell/BrandBadge';
 import { WeatherTimeline } from '../../components/heatmap/WeatherTimeline';
 import { RouteOptions } from '../../components/route-list/RouteOptions';
 import { MapLegend } from '../../components/route-map/MapLegend';
@@ -41,7 +41,7 @@ export function TripPlannerPage() {
   const statsRoute = plan?.routes.find((r) => r.id === (t.hoverId ?? t.selectedId)) ?? plan?.routes[0];
 
   const padding = useMemo(() => (desktop
-    ? { top: 56, bottom: 96, left: 56, right: 56 }
+    ? { top: 64, bottom: 130, left: 48, right: 48 }
     : { top: 80, bottom: Math.round(window.innerHeight * 0.5) + 24, left: 24, right: 24 }), [desktop]);
 
   const fit = useCallback(() => {
@@ -70,15 +70,17 @@ export function TripPlannerPage() {
   );
 
   const tripPanel: ReactNode = (
-    <div className="space-y-4 p-4">
+    <div className="space-y-3 p-3">
       {showResults ? (
         <TripSummary draft={t.draft} units={t.units} onEdit={() => t.setEditing(true)} />
       ) : (
         <>
-          <p className="flex gap-2 text-sm text-content-muted">
-            <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            We check wind, rain and snow for the time you will reach each part of the road, then pick the safest way.
-          </p>
+          <div>
+            <h2 className="text-sm font-bold">Plan a trip</h2>
+            <p className="mt-0.5 text-xs text-content-muted">
+              We check wind, rain and snow for when you reach each part of the road, then pick the safest way.
+            </p>
+          </div>
           <TripForm draft={t.draft} units={t.units} errors={t.errors} loading={t.plan.isPending}
             onChange={t.changeDraft} onOriginPicked={t.pickOrigin} onSubmit={t.submit} />
           {plan && <Button className="w-full" onClick={() => t.setEditing(false)}>Back to results</Button>}
@@ -90,7 +92,7 @@ export function TripPlannerPage() {
           action={<Button onClick={t.retry} loading={t.plan.isPending}>Try again</Button>} />
       )}
       {showResults && !desktop && routes}
-      {showResults && !desktop && <div className="rounded-sm border hairline p-3">{timeline}</div>}
+      {showResults && !desktop && <div className="border border-border/30 p-2.5">{timeline}</div>}
       {showResults && plan && statsRoute && (
         <RouteStats plan={plan} route={statsRoute} units={t.units}
           previewing={t.hoverId != null && t.hoverId !== t.selectedId}
@@ -140,6 +142,7 @@ export function TripPlannerPage() {
       onSelectRoute={t.setSelectedId} onHoverRoute={t.setHoverId} onSelectCheckpoint={t.setActiveCheckpoint}
     />
   );
+  const brand = <BrandBadge units={t.units} onUnitsChange={t.changeUnits} />;
   const banner = waking && (
     <GlassPanel className="pointer-events-auto px-3 py-2 text-sm" role="status">
       Starting the server… the first visit can take up to a minute.
@@ -150,13 +153,16 @@ export function TripPlannerPage() {
     return (
       <div className="relative h-full w-full overflow-hidden">
         <div className="absolute inset-0">{map}</div>
-        <div className="pointer-events-none absolute inset-x-0 top-3 flex flex-col items-center gap-2 px-3">
+        <div className="pointer-events-none absolute inset-x-0 top-3 flex items-start justify-between gap-2 px-3">
           <div className="pointer-events-auto">{dock}</div>
-          {banner}
+          <div className="pointer-events-auto">{brand}</div>
         </div>
-        <aside className="absolute inset-x-0 bottom-0 flex h-1/2 flex-col overflow-hidden rounded-t border-t hairline bg-surface shadow-glass">
-          <PanelHeader units={t.units} onUnitsChange={t.changeUnits} />
-          <div className="flex-1 overflow-y-auto">{tripPanel}</div>
+        <div className="pointer-events-none absolute left-3 top-20">{banner}</div>
+        <aside className="absolute inset-x-0 bottom-0 flex h-1/2 flex-col overflow-hidden border-t border-border/30 bg-surface shadow-panel">
+          <div className="flex-1 overflow-y-auto">
+            {tripPanel}
+            <div className="px-4 pb-4"><MapLegend /></div>
+          </div>
         </aside>
       </div>
     );
@@ -166,37 +172,33 @@ export function TripPlannerPage() {
     <div className="flex h-full w-full overflow-hidden">
       {leftOpen && (
         <ResizableSidebar side="left" label="Trip panel" storageKey="routecast.left.w" initial={360} min={320} max={560}>
-          <PanelHeader units={t.units} onUnitsChange={t.changeUnits} />
           <div className="flex-1 overflow-y-auto">{tripPanel}</div>
         </ResizableSidebar>
       )}
 
       <main className="relative min-w-0 flex-1">
         <div className="absolute inset-0">{map}</div>
-        <div className="pointer-events-none absolute left-4 top-4">{banner}</div>
-        <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
+        <div className="pointer-events-none absolute left-3 top-3">{banner}</div>
+        <div className="pointer-events-auto absolute right-3 top-3">{brand}</div>
+        <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-col items-center gap-2">
           <div className="pointer-events-auto">{dock}</div>
+          <div className="pointer-events-auto"><MapLegend /></div>
         </div>
       </main>
 
       {showResults && rightOpen && plan && (
         <ResizableSidebar side="right" label="Routes panel" storageKey="routecast.right.w" initial={300} min={280} max={480}>
-          <header className="flex h-16 shrink-0 items-center justify-between border-b hairline px-4">
-            <div>
-              <h2 className="text-sm font-bold">{plan.routes.length} route{plan.routes.length === 1 ? '' : 's'} found</h2>
-              <p className="text-xs text-content-muted">Safest first</p>
-            </div>
-            <button type="button" onClick={() => setRightOpen(false)} aria-label="Close routes panel"
-              className="flex h-8 w-8 items-center justify-center rounded-sm text-content-muted hover:bg-accent-soft hover:text-accent-strong">
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </header>
           <div className="flex-1 overflow-y-auto">
-            <SidebarSection title="Routes">{routes}</SidebarSection>
-            <SidebarSection title="Weather over the next 48 h">{timeline}</SidebarSection>
-            <SidebarSection title="Map key">
-              <MapLegend />
+            <SidebarSection title={`${plan.routes.length} routes · safest first`}
+              aside={(
+                <button type="button" onClick={() => setRightOpen(false)} aria-label="Close routes panel"
+                  className="flex h-6 w-6 items-center justify-center text-content-muted hover:bg-accent-soft hover:text-accent-strong">
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}>
+              {routes}
             </SidebarSection>
+            <SidebarSection title="Weather · next 48 h">{timeline}</SidebarSection>
           </div>
         </ResizableSidebar>
       )}

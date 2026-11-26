@@ -10,7 +10,7 @@ const SIZES = {
 export function RiskPill({ level, size = 'sm', label }: { level: number | null | undefined; size?: keyof typeof SIZES; label?: string }) {
   const info = riskInfo(level);
   return (
-    <span className={`inline-flex shrink-0 items-center rounded-full font-semibold ${info.soft} ${info.text} ${SIZES[size]}`}>
+    <span className={`inline-flex shrink-0 items-center font-semibold ${info.soft} ${info.text} ${SIZES[size]}`}>
       <span className={`h-1.5 w-1.5 rounded-full ${info.dot}`} aria-hidden="true" />
       {label ?? info.label}
     </span>

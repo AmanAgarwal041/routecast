@@ -83,7 +83,7 @@ export function ResizableSidebar({ side, label, storageKey, initial, min, max, c
         className={`group absolute inset-y-0 z-10 flex w-3 cursor-col-resize touch-none items-center justify-center ${
           side === 'left' ? '-right-1.5' : '-left-1.5'}`}>
         <span className={`h-full w-px transition-colors ${dragging ? 'bg-accent' : 'bg-transparent group-hover:bg-accent/60 group-focus-visible:bg-accent'}`} />
-        <span className={`absolute h-8 w-1.5 rounded-full border hairline bg-surface shadow-glass transition-opacity ${
+        <span className={`absolute h-8 w-1.5 border hairline bg-surface shadow-glass transition-opacity ${
           dragging ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'}`} />
       </div>
     </aside>

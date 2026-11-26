@@ -29,11 +29,11 @@ export function DepartureField({ value, onChange, error }: Props) {
   const [chosen, setChosen] = useState<string | null>('Now');
   return (
     <Field id="departure" label="Leaving" error={error}>
-      <div className="mb-2 flex flex-wrap gap-1.5">
+      <div className="mb-1.5 flex flex-wrap gap-1">
         {presets().map((p) => (
           <button key={p.label} type="button" aria-pressed={chosen === p.label}
-            className={`h-9 rounded-sm border px-3 text-sm font-semibold transition-colors ${
-              chosen === p.label ? 'border-accent/40 bg-accent-soft text-accent-strong' : 'hairline bg-surface text-content-muted hover:text-content'}`}
+            className={`h-6 border px-2 text-xs font-semibold transition-colors ${
+              chosen === p.label ? 'border-accent/40 bg-accent-soft text-accent-strong' : 'border-border/30 bg-surface text-content-muted hover:text-content'}`}
             onClick={() => { setChosen(p.label); onChange(p.date); }}>
             {p.label}
           </button>
@@ -42,7 +42,7 @@ export function DepartureField({ value, onChange, error }: Props) {
       <TextInput
         id="departure"
         type="datetime-local"
-        leading={<Clock className="h-5 w-5" aria-hidden="true" />}
+        leading={<Clock className="h-4 w-4" aria-hidden="true" />}
         value={toLocalInputValue(value)}
         invalid={Boolean(error)}
         aria-describedby={error ? 'departure-error' : undefined}

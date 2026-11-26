@@ -74,3 +74,9 @@ Other findings:
 - The map re-frames the routes after a plan arrives and whenever a sidebar opens or closes.
 - Checks run: vitest 23/23 passed (new `ResizableSidebar.test.tsx`; drawer test replaced by `RouteOptions`), `tsc` clean, `eslint` clean, build ok.
 - Manual (Chrome, 1048×819, live data, Denver→Chicago): hover Route B updated the stats; both handles dragged (right panel clamped at 280 px min); dock "Show all routes" and "Hide trip panel" worked. Phone layout not checked in a browser.
+
+## Compact restyle, 2026-11-26 (owner request: compact inputs, square corners, floating brand, risk key at the bottom)
+- References browsed: assistant-ui.com (grouped composer-style inputs), posthog.com (raised buttons with a solid lip that presses down). Corners set to 0 through the radius tokens; dots and the truck marker stay round.
+- From/To are one grouped box with the swap button inside; Load and the interval share a row; inputs 36 px, labels 12 px. Sidebar headers removed; the brand and units switch float top-right over the map; the weather-risk key is a strip under the dock at the bottom of the map.
+- Checks run: vitest 23/23 passed, `tsc` clean, `eslint` clean, build ok. Manual: Chrome 1048×819 with live Denver→Chicago data. Phone layout not checked in a browser.
+- Observation (live data, not changed): B was recommended over A although A is 2.4 h faster, because A's average risk (16.2 Moderate mi over 1,004 mi = 0.016, shown 0.02) is above B's (0.0075) — step 3 of the PDF order comes before time. Behaves as specified.

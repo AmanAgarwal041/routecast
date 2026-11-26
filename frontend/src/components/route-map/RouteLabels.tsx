@@ -46,7 +46,7 @@ function RouteLabelsInner({ plan, focusId, onSelect }: Props) {
         <span title="Start" className="flex h-5 w-5 items-center justify-center rounded-full border-4 border-surface bg-accent shadow-glass" />
       </Marker>
       <Marker longitude={end[0]} latitude={end[1]} anchor="bottom">
-        <span title="Destination" className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-surface bg-accent text-content-inverse shadow-glass">
+        <span title="Destination" className="flex h-7 w-7 items-center justify-center border-2 border-surface bg-accent text-content-inverse shadow-glass">
           <Flag className="h-4 w-4" aria-hidden="true" />
         </span>
       </Marker>

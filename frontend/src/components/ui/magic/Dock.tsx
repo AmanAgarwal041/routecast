@@ -7,8 +7,8 @@
 import { motion, type MotionValue, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
 import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode, useRef } from 'react';
 
-const SIZE = 36;
-const MAGNIFY = 50;
+const SIZE = 32;
+const MAGNIFY = 44;
 const DISTANCE = 110;
 
 interface DockProps {
@@ -23,7 +23,7 @@ export function Dock({ children, className = '', label }: DockProps) {
   return (
     <motion.div role="toolbar" aria-label={label}
       onMouseMove={(e) => mouseX.set(e.pageX)} onMouseLeave={() => mouseX.set(Infinity)}
-      className={`flex h-14 w-max items-end gap-1.5 rounded border hairline bg-surface/90 px-2 pb-2 shadow-glass backdrop-blur-md ${className}`}>
+      className={`flex h-12 w-max items-end gap-1 border border-border/30 bg-surface/95 px-1.5 pb-1.5 shadow-panel backdrop-blur-md ${className}`}>
       {Children.map(children, (child) => (isValidElement(child) && child.type === DockButton
         ? cloneElement(child as ReactElement<DockButtonProps>, { mouseX, still: Boolean(reduce) })
         : child))}
@@ -54,11 +54,11 @@ export function DockButton({ label, onClick, children, active, disabled, mouseX,
     <motion.button ref={ref} type="button" onClick={onClick} disabled={disabled}
       aria-label={label} aria-pressed={active}
       style={{ width: size, height: size }}
-      className={`group relative flex aspect-square items-center justify-center rounded-full transition-colors disabled:opacity-40 ${
-        active ? 'bg-accent text-content-inverse' : 'bg-accent-soft/60 text-accent-strong hover:bg-accent-soft'}`}>
+      className={`group relative flex aspect-square items-center justify-center border transition-colors disabled:opacity-40 ${
+        active ? 'border-accent-strong bg-accent text-content-inverse shadow-raised' : 'border-border/30 bg-surface text-accent-strong shadow-raised-soft hover:bg-accent-soft'}`}>
       {children}
       <span role="tooltip"
-        className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-sm border hairline bg-surface px-2 py-0.5 text-xs font-medium text-content opacity-0 shadow-glass transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+        className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap border border-border/30 bg-surface px-2 py-0.5 text-xs font-medium text-content opacity-0 shadow-glass transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
         {label}
       </span>
     </motion.button>

@@ -35,7 +35,10 @@ export default {
     borderRadius: { none: '0', sm: 'var(--radius-sm)', DEFAULT: 'var(--radius)', full: '9999px' },
     fontFamily: { sans: 'var(--font-sans)', mono: 'var(--font-mono)' },
     extend: {
-      boxShadow: { glass: 'var(--shadow-glass)' },
+      boxShadow: {
+        glass: 'var(--shadow-glass)', raised: 'var(--shadow-raised)', 'raised-soft': 'var(--shadow-raised-soft)',
+        panel: 'var(--shadow-panel)',
+      },
       backdropBlur: { glass: 'var(--blur-glass)' },
     },
   },

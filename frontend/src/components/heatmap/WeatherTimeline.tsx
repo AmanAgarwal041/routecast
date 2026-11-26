@@ -75,7 +75,7 @@ function WeatherTimelineInner({ heat, loading, failed, onRetry, hourIndex, onCha
   const worstNow = riskInfo(worst[local]);
   return (
     <div className="flex items-center gap-3">
-      <Button variant="primary" size="icon" className="h-10 w-10 shrink-0 rounded-full"
+      <Button variant="primary" size="icon" className="h-9 w-9 shrink-0"
         aria-label={playing ? 'Pause weather animation' : 'Play weather for the next 48 hours'}
         icon={playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
         onClick={() => setPlaying((p) => !p)} />

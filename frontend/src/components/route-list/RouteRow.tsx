@@ -33,7 +33,7 @@ export const RouteRow = memo(function RouteRow({ route, units, best, selected, p
         <RouteLetter name={route.name} active={selected} />
         <span className="flex-1 whitespace-nowrap text-sm font-bold">{route.name}</span>
         {best && (
-          <span title="Safest route" className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
+          <span title="Safest route" className="inline-flex h-5 w-5 items-center justify-center bg-accent-soft text-accent-strong">
             <ShieldCheck className="h-3 w-3" aria-label="Safest" />
           </span>
         )}

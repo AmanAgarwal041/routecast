@@ -44,22 +44,22 @@ export function RouteStats({ plan, route, previewing, units, activeCheckpoint, o
   const dist = Math.round(route.distance_mi * (units === 'metric' ? KM_PER_MI : 1));
 
   return (
-    <div className="space-y-4" aria-live="polite">
+    <div className="space-y-3.5" aria-live="polite">
       <BlurFade key={route.id} className="space-y-3">
         <div className="flex items-center gap-2">
           <RouteLetter name={route.name} active />
           <h2 className="text-base font-bold">{route.name}</h2>
           {isBest ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-strong">
+            <span className="inline-flex items-center gap-1 bg-accent-soft px-1.5 py-0.5 text-xs font-semibold text-accent-strong">
               <ShieldCheck className="h-3 w-3" aria-hidden="true" />Safest route
             </span>
           ) : previewing ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-surface-strong px-2 py-0.5 text-xs font-semibold text-content-muted">
+            <span className="inline-flex items-center gap-1 border hairline bg-surface-strong px-1.5 py-0.5 text-xs font-semibold text-content-muted">
               <Eye className="h-3 w-3" aria-hidden="true" />Comparing
             </span>
           ) : null}
         </div>
-        <p className={`flex items-center gap-2 rounded-sm px-3 py-2 text-sm font-semibold ${verdict.soft} ${verdict.text}`}>
+        <p className={`flex items-center gap-2 border border-current/10 px-2.5 py-1.5 text-sm font-semibold ${verdict.soft} ${verdict.text}`}>
           <span className={`h-2 w-2 shrink-0 rounded-full ${verdict.dot}`} aria-hidden="true" />
           {routeVerdict(s.peak_level, s.has_no_travel)}
         </p>

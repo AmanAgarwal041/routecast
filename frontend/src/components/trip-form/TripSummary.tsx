@@ -19,7 +19,7 @@ export function TripSummary({ draft, units, onEdit }: { draft: TripDraft; units:
           {formatClock(draft.departure)} · {Number(draft.weight).toLocaleString()} {fmt.weightUnit(units)} · every {interval}
         </p>
       </div>
-      <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-1 text-xs font-semibold text-accent-strong">
+      <span className="inline-flex items-center gap-1 border border-accent/30 bg-accent-soft px-2 py-0.5 shadow-raised-soft text-xs font-semibold text-accent-strong">
         <Pencil className="h-3 w-3" aria-hidden="true" />Edit
       </span>
     </button>

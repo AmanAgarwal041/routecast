@@ -20,7 +20,7 @@ export function RiskBar({ summary, units, compact = false }: { summary: Route['s
   const worstFirst = [...parts].reverse();
   return (
     <div>
-      <svg className={`${compact ? 'h-1.5' : 'h-2'} w-full overflow-hidden rounded-full`} role="img" preserveAspectRatio="none"
+      <svg className={`${compact ? 'h-1.5' : 'h-2'} w-full overflow-hidden`} role="img" preserveAspectRatio="none"
         aria-label={worstFirst.map((p) => `${p.label} ${fmt.distance(p.miles, units)}`).join(', ')}>
         {parts.map((p) => {
           const w = (p.miles / total) * 100;
