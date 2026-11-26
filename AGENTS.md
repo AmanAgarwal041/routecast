@@ -25,7 +25,7 @@ docs/                    product-brief.md · specs/ · adr/
 ```
 
 ## Commands
-- Backend: `cd backend && .venv/bin/pytest` · `.venv/bin/ruff check .` · run `DJANGO_DEBUG=true .venv/bin/python manage.py runserver 8000`
+- Backend: `cd backend && .venv/bin/pytest` (uses `config.settings_test`) · `.venv/bin/ruff check .` · run `DJANGO_DEBUG=true .venv/bin/python manage.py runserver 8000`
 - Frontend: `cd frontend && npm test` · `npm run typecheck` · `npm run lint` · `npm run dev` (proxies /api to :8000)
 - API contract: after changing `backend/routing/schemas/*`, run `cd frontend && npm run gen:api` and commit `openapi.yaml` + `src/shared/api/schema.d.ts` (CI diffs them, B3)
 - Image: `docker build -t routecast .`

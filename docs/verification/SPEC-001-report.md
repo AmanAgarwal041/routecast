@@ -86,3 +86,10 @@ Other findings:
 - Colours: "Rubber Duck" pastel palette (#FCFDAF #FDF8E1 #F8DFC1 #EEC18E #F9ED85 #FCEFB4) on warm paper, dark ink text; the risk scale keeps its own colours. Hover/selected state is diagonal hatching with corner brackets (`.mark`/`.markable` in index.css) instead of a highlighted border. MagicCard removed.
 - Units moved into the trip panel as a shadcn-style switch (`ui/Switch.tsx`, role=switch); the floating badge is brand only. Fixed: metric interval labels ("15 km") wrapped onto two lines; the badge's "Metric" label overflowed.
 - Checks run: vitest 23/23 passed, `tsc` clean, `eslint` clean, build ok. Manual: Chrome 1048×819, live Sydney→Melbourne in metric (hover preview, selection marks, switch). Phone layout not checked in a browser.
+
+## Render readiness, 2026-11-26 (owner: "make it ready to be deployed to render"; not deployed, W4)
+- Production image built and run locally as Render runs it (`PORT=10000`, `DJANGO_DEBUG=false`, generated secret, `RENDER_EXTERNAL_HOSTNAME`, proxy `X-Forwarded-Proto: https`):
+  health 200 (also over plain HTTP for the probe); HTTP → 301 HTTPS; SPA and deep links 200; hashed assets `max-age=315360000, immutable`; wrong Host → 400; HSTS, nosniff, `X-Frame-Options: DENY` (new, on HTML too); live geocode 200 and plan 200 (6.9 s cold, TomTom-bound); without a key `/plan` → 502 `ROUTING_UNAVAILABLE` and health `routing_configured: false`; memory about 133 MB; runs as non-root `app`; API key count in logs: 0.
+- `manage.py check --deploy`: 4 warnings accepted: W003 (no CSRF middleware: no sessions, cookies or forms; JSON API only), W005/W021 (HSTS subdomains/preload: `onrender.com` subdomains are not ours), W009 (only with the dummy key used for the check; Render generates the real one).
+- Fixed: plain `pytest` failed without `DJANGO_DEBUG=true` in the shell; tests now use `config/settings_test.py`. Backend 119 passed, ruff clean.
+- Blocker for deploying: no Git remote; Render deploys from a GitHub/GitLab repo.
